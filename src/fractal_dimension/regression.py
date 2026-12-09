@@ -53,6 +53,8 @@ def fit_scaling_relationship(
         raise ValueError("need at least two scales")
     xc, yc = x - x.mean(), y - y.mean()
     sxx, syy = xc @ xc, yc @ yc
+    if sxx == 0:
+        raise ValueError("need at least two distinct scales")
     slope = (xc @ yc) / sxx
     intercept = y.mean() - slope * x.mean()
     residuals = y - (intercept + slope * x)
