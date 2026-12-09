@@ -67,7 +67,7 @@ def fit_scaling_relationship(
     else:
         signed = d_est - theoretical_dimension
         abs_err = abs(signed)
-        rel = abs_err / theoretical_dimension
+        rel = abs_err / theoretical_dimension if theoretical_dimension != 0 else float("nan")
     return RegressionResult(
         slope=slope,
         intercept=intercept,
