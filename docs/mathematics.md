@@ -39,7 +39,7 @@ The Sierpiński maps are $g_j(z)=z/2+t_j$, where $t_j$ ranges over $0$, $1/2$ an
 
 For an iterated family of similarities with contraction ratios $r_j$, the open set condition requires a non-empty bounded open set $U$ whose images are pairwise disjoint subsets of $U$. For the Koch maps, take the interior of the triangle with base $K_0$ and apex $(1/2,\sqrt3/6)$. The first two image apices are $(1/6,\sqrt3/18)$ and $(1/3,\sqrt3/9)$, and the other two are their reflections about $x=1/2$. All four lie on the sides of the closed triangle, and the image bases are the four segments of $K_1$. Thus the closed images lie in the triangle, which also contains each $K_n$. The open images project onto the disjoint consecutive intervals delimited by $0$, $1/3$, $1/2$, $2/3$ and $1$. For Sierpiński, the images of the interior of $\Delta$ are the interiors of the three corner triangles.
 
-**Theorem (Moran and Hutchinson).** Under the open set condition, the unique $D$ solving $\sum_j r_j^D=1$ is both the Hausdorff and box-counting dimension of the attractor, and $0<\mathcal H^D(E)<\infty$, where $\mathcal H^D$ denotes $D$-dimensional Hausdorff measure. Without the condition, the similarity dimension still bounds the upper box dimension from above. Schief proved that positivity of $\mathcal H^D(E)$ implies the open set condition. [References on self-similar sets and dimension](references.md#self-similar-sets-and-dimension)
+**Theorem (Moran and Hutchinson).** Under the open set condition, the unique $D$ solving $\sum_j r_j^D=1$ is both the Hausdorff and box-counting dimension of the attractor, and $0<\mathcal H^D(E)<\infty$, where $\mathcal H^D$ denotes $D$-dimensional Hausdorff measure. Without the condition, the similarity dimension still bounds the upper box dimension from above. Schief proved that positivity of $\mathcal H^D(E)$ implies the open set condition. (Falconer 2014; Hutchinson 1981; Moran 1946; Schief 1994; see [references.bib](../references/references.bib))
 
 For a common ratio $r=1/b$, the equation reduces to $m b^{-D}=1$, so
 
@@ -87,7 +87,7 @@ $$
 \qquad C(\varepsilon)=\varepsilon^D N_\varepsilon(E),
 $$
 
-with $C(\varepsilon)$ bounded above and away from zero. An exact power law requires constant $C(\varepsilon)$. The bounds allow variation with scale, and a change in $\ln C(\varepsilon)$ can shift a fitted slope. Log-periodic terms arise in related self-similar covering and volume problems. [Related reading](references.md#minkowski-measurability)
+with $C(\varepsilon)$ bounded above and away from zero. An exact power law requires constant $C(\varepsilon)$. The bounds allow variation with scale, and a change in $\ln C(\varepsilon)$ can shift a fitted slope. Log-periodic terms arise in related self-similar covering and volume problems. (Falconer 1995; Lapidus and van Frankenhuijsen 2013; see [references.bib](../references/references.bib))
 
 On the dyadic sequence $\varepsilon_i=2^{-i}$ write $x_i=\ln\varepsilon_i$ and $y_i=\ln N_{\varepsilon_i}(E_n)$. For a contiguous window $W$ of indices, $\hat D_W$ is the negative least-squares slope of $y_i$ against $x_i$, and $e_W(n)=\hat D_W-D$ is its signed difference from the limiting dimension. A local slope $D_{\mathrm{loc}}$ is the negative secant slope between two scales. These quantities use log-transformed variables on linear axes.
 
@@ -95,9 +95,9 @@ On the dyadic sequence $\varepsilon_i=2^{-i}$ write $x_i=\ln\varepsilon_i$ and $
 
 **Proposition 5.1.** For each finite $n$, $\dim_B K_n=1$ and $\dim_B S_n=2$. Every non-empty finite point set has box dimension zero.
 
-A segment of length $\ell$ meets at least $\ell/(\sqrt2\,\varepsilon)$ cells because each cell contains at most $\sqrt2\,\varepsilon$ of its length. Its projected lengths are $\ell|\cos\theta|$ and $\ell|\sin\theta|$, where $\theta$ is its direction. As its coordinates vary monotonically, the successive cell indices change by one in at least one coordinate whenever a new cell is met. Thus the cell count is at most one plus the sum of the two index ranges, which is at most $2\ell/\varepsilon+3$. A single segment gives the lower bound for $K_n$, and summation over segments gives the upper bound. These bounds have order $\varepsilon^{-1}$ at fixed $n$. For $S_n$, the occupied cells cover area $A_n>0$, and a bounded square meets $O(\varepsilon^{-2})$ cells. Hence $A_n/\varepsilon^2\le N_\varepsilon(S_n)=O(\varepsilon^{-2})$. For a finite point set $P$, $1\le N_\varepsilon(P)\le\#P$, which gives dimension zero.
+A segment of length $\ell$ meets at least $\ell/(\sqrt2\,\varepsilon)$ cells because each cell contains at most $\sqrt2\,\varepsilon$ of its length. Its projected lengths are $\ell|\cos\theta|$ and $\ell|\sin\theta|$, where $\theta$ is its direction. As its coordinates vary monotonically, the successive cell indices change by one in at least one coordinate whenever a new cell is met. Thus the cell count is at most one plus the sum of the two index ranges, which is at most $2\ell/\varepsilon+3$. A single segment gives the lower bound for $K_n$, and summation over segments gives the upper bound. These bounds have order $\varepsilon^{-1}$ at fixed $n$. For $S_n$, the occupied cells cover area $A_n>0$, and a bounded square meets $O(\varepsilon^{-2})$ cells. Hence $A_n/\varepsilon^2\le N_\varepsilon(S_n)=O(\varepsilon^{-2})$. For a finite point set $P$, $1\le N_\varepsilon(P)\le|P|$, which gives dimension zero.
 
-The original sampler produced a separate finite subset $P(\varepsilon)\subset E_n$ at each scale. Under the same grid convention, $\tilde N_\varepsilon=N_\varepsilon(P(\varepsilon))\le N_\varepsilon(E_n)$ by inclusion. A box can miss every sample even when it intersects the geometry. The count for a fixed cloud becomes $\#P$ at sufficiently small $\varepsilon$. Comparing $\hat D_W$ with $D$ measures how the finite construction behaves relative to its limit over the selected scales.
+The original sampler produced a separate finite subset $P(\varepsilon)\subset E_n$ at each scale. Under the same grid convention, $\tilde N_\varepsilon=N_\varepsilon(P(\varepsilon))\le N_\varepsilon(E_n)$ by inclusion. A box can miss every sample even when it intersects the geometry. The count for a fixed cloud becomes $|P|$ at sufficiently small $\varepsilon$. Comparing $\hat D_W$ with $D$ measures how the finite construction behaves relative to its limit over the selected scales.
 
 #### Depth and resolution limits
 
@@ -139,7 +139,7 @@ then the occupied cells of $S_m$ and $S$ coincide for every $m\ge n$. The same s
 
 *Proof.* Nesting gives monotonicity. Any axis-aligned square of side $q$ contained in an equilateral triangle of side $a$ with a horizontal edge must fit at a distance of at least $q$ from that edge. The width there is at most $a-2q/\sqrt3$, so $q\le a\sqrt3/(2+\sqrt3)$. The bound also applies when the triangle is inverted.
 
-Take a point of $S_n$ in an occupied cell. Shrink the cell by an equal, sufficiently small amount along each axis to obtain a closed square $Q$ that contains the point and whose side exceeds the stated threshold. Along a half-open axis shrink from the excluded edge. If both edges are included, choose an edge at positive distance from the point. At any stage $m\ge n$, suppose $Q$ meets a retained triangle $T$ but misses all three of its corner triangles. Then $Q\cap T$ lies in the open removed triangle $H$, so $Q$ misses $\partial T$. By connectedness $Q\subset\operatorname{int}T$, hence $Q\subset H$. This contradicts the square bound because $H$ has side $2^{-m-1}\le2^{-n-1}$. It follows that $Q$ meets every later stage. The decreasing compact sets $Q\cap S_m$ have non-empty intersection, so the cell meets $S$. The converse follows from $S\subseteq S_m$. $\square$
+Take a point of $S_n$ in an occupied cell. Shrink the cell by an equal, sufficiently small amount along each axis to obtain a closed square $Q$ that contains the point and whose side exceeds the stated threshold. Along a half-open axis shrink from the excluded edge. If both edges are included, choose an edge at positive distance from the point. At any stage $m\ge n$, suppose $Q$ meets a retained triangle $T$ but misses all three of its corner triangles. Then $Q\cap T$ lies in the open removed triangle $H$, so $Q$ misses $\partial T$. By connectedness $Q\subset\mathrm{int}T$, hence $Q\subset H$. This contradicts the square bound because $H$ has side $2^{-m-1}\le2^{-n-1}$. It follows that $Q$ meets every later stage. The decreasing compact sets $Q\cap S_m$ have non-empty intersection, so the cell meets $S$. The converse follows from $S\subseteq S_m$. $\square$
 
 The $S_6$ counts therefore equal the limit counts at all dyadic scales $\varepsilon\ge2^{-8}$. On the fine window $i=6,\ldots,10$, equality holds at every scale from $n=8$ onwards. The [stabilisation experiment](results.md#fixed-scale-count-stabilisation) documents the first stage of equality. Its Koch results compare with the finite proxy $K_9$.
 
@@ -171,7 +171,7 @@ For a convex set $T$ of area $A$ and coordinate widths $w_x,w_y$, the same offse
 
 $$
 \mathbb E_o[N_\varepsilon(T)]
-=\frac{\operatorname{area}(T\oplus[-\varepsilon,0]^2)}{\varepsilon^2}
+=\frac{\mathrm{area}(T\oplus[-\varepsilon,0]^2)}{\varepsilon^2}
 =\frac{A}{\varepsilon^2}+\frac{w_x+w_y}{\varepsilon}+1.
 $$
 
