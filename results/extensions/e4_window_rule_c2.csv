@@ -1,0 +1,13 @@
+fractal,iteration,c,admissible_scales,eps_max,eps_min,D_hat,band_min,band_max,signed_error_after_the_fact
+koch,1,2,0,,,,,,
+koch,2,2,1,,,,,,
+koch,3,2,2,,,,,,
+koch,4,2,4,,,,,,
+koch,5,2,5,0.25,0.015625,1.28023,1.152,1.49185,0.018369
+koch,6,2,7,0.25,0.00390625,1.29385,1.152,1.49185,0.0319914
+sierpinski,1,2,0,,,,,,
+sierpinski,2,2,0,,,,,,
+sierpinski,3,2,1,,,,,,
+sierpinski,4,2,2,,,,,,
+sierpinski,5,2,3,,,,,,
+sierpinski,6,2,4,,,,,,
