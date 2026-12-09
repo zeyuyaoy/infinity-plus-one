@@ -156,6 +156,8 @@ def count_triangles(
     """
     if close_unit is None:
         close_unit = tuple(offset) == (0.0, 0.0)
+    if len(triangles) == 0:
+        return np.empty((0, 2), dtype=np.int64) if return_boxes else 0
     tris = _grid_coords(np.asarray(triangles, dtype=float), eps, offset)  # (T,3,2)
     n_last = _n_cells(eps) - 1
     found = []
