@@ -78,7 +78,7 @@ We further record, in the [stabilisation table](../results/extensions/e2_stabili
 
 #### Scale-window selection
 
-We further select a window ([selection method](methodology.md)) by minimising the range of its adjacent-scale slopes using construction size and counts. For [$c=1$](../results/extensions/e4_window_rule_c1.csv), the admissible scales permit estimates for Koch at $n=4,5,6$ and Sierpiński at $n=6$. Raising the admissible lower scale to $2b^{-n}$ ([$c=2$](../results/extensions/e4_window_rule_c2.csv)) leaves only the Koch cases $n=5,6$. The reported band spans the local slopes and contains the fitted dimension estimate by the weighted-slope identity. Its width measures variation across scales within that window.
+We further select a window ([selection method](methodology.md)) by minimising the range of its adjacent-scale slopes using construction size and counts. For $c=1$ ([window-rule table](../results/extensions/e4_window_rule_c1.csv)), the admissible scales permit estimates for Koch at $n=4,5,6$ and Sierpiński at $n=6$. Raising the admissible lower scale to $2b^{-n}$ ($c=2$, [window-rule table](../results/extensions/e4_window_rule_c2.csv)) leaves only the Koch cases $n=5,6$. The reported band spans the local slopes and contains the fitted dimension estimate by the weighted-slope identity. Its width measures variation across scales within that window.
 
 | Approximant | $\hat D_W$ at $c=1$ | Local-slope band | Signed error |
 |-------------|--------------------:|-----------------:|-------------:|
