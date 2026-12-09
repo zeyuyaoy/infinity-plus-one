@@ -27,6 +27,7 @@ Offset = Tuple[float, float]
 
 def _grid_coords(points: np.ndarray, eps: float, offset: Offset) -> np.ndarray:
     """Convert points to grid units and apply the tie-breaking shift."""
+    _check_epsilons(eps)
     return (np.asarray(points, dtype=float) - np.asarray(offset, dtype=float)) / eps + TIE_SHIFT
 
 
