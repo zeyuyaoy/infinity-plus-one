@@ -1,12 +1,12 @@
-### Mathematical analysis
+# Mathematical analysis
 
 The box counts compare finite constructions of the Koch curve and Sierpiński triangle with their self-similar limits. This distinction determines what the fitted slopes measure. See the [counting and fitting methods](methodology.md) and [numerical results](results.md).
 
-#### Geometric constructions
+## Geometric constructions
 
 Write $K$ and $S$ for the limiting sets, and $K_n$ and $S_n$ for their stage-$n$ constructions. For either construction, $E_n$ denotes the approximant and $E$ its limit. Each step uses $m$ similarities of ratio $r=1/b$. The characteristic feature at stage $n$ has size $b^{-n}$.
 
-##### Koch curve
+### Koch curve
 
 Start with the segment $K_0$ from $(0,0)$ to $(1,0)$. To replace an oriented segment from $p$ to $q$, set $u=(q-p)/3$ and let $R$ be counterclockwise rotation through $\pi/3$. Join the points
 
@@ -16,7 +16,7 @@ $$
 
 The middle two segments form the sides of an equilateral triangle on the middle third. Each replacement quadruples the segment count and divides each segment length by three. Thus $K_n$ has $4^n$ segments of length $3^{-n}$ and total length $L_n=(4/3)^n$. All stages lie in the closed triangle with base $K_0$ and apex $(1/2,\sqrt{3}/6)$, as verified below.
 
-##### Sierpiński triangle
+### Sierpiński triangle
 
 Start with the closed filled triangle $S_0=\Delta$ with vertices $(0,0)$, $(1,0)$ and $(1/2,\sqrt{3}/2)$. At each stage retain the three closed corner triangles formed by joining the edge midpoints. The removed central triangle is open, so the sets are nested and each component's boundary persists. The $3^n$ retained triangles have side $2^{-n}$ and disjoint interiors. Their total area and sum of perimeters are
 
@@ -25,7 +25,7 @@ A_n=\frac{\sqrt{3}}4\left(\frac34\right)^n,\qquad
 3\left(\frac32\right)^n.
 $$
 
-#### Dimensions of self-similar sets
+## Dimensions of self-similar sets
 
 Identify the plane with $\mathbb C$ and write $\omega=e^{i\pi/3}$. The Koch similarities are
 
@@ -48,7 +48,7 @@ D_K=\frac{\ln 4}{\ln 3}\approx1.2619,\qquad
 D_S=\frac{\ln 3}{\ln 2}\approx1.5850.
 $$
 
-#### Box dimension and slope estimation
+## Box dimension and slope estimation
 
 For a box side $\varepsilon>0$ and grid origin $o=(o_x,o_y)$, set
 
@@ -91,7 +91,7 @@ with $C(\varepsilon)$ bounded above and away from zero. An exact power law requi
 
 On the dyadic sequence $\varepsilon_i=2^{-i}$ write $x_i=\ln\varepsilon_i$ and $y_i=\ln N_{\varepsilon_i}(E_n)$. For a contiguous window $W$ of indices, $\hat D_W$ is the negative least-squares slope of $y_i$ against $x_i$, and $e_W(n)=\hat D_W-D$ is its signed difference from the limiting dimension. A local slope $D_{\mathrm{loc}}$ is the negative secant slope between two scales. These quantities use log-transformed variables on linear axes.
 
-#### Dimensions of finite approximants
+## Dimensions of finite approximants
 
 **Proposition 5.1.** For each finite $n$, $\dim_B K_n=1$ and $\dim_B S_n=2$. Every non-empty finite point set has box dimension zero.
 
@@ -99,7 +99,7 @@ A segment of length $\ell$ meets at least $\ell/(\sqrt2\,\varepsilon)$ cells bec
 
 The original sampler produced a separate finite subset $P(\varepsilon)\subset E_n$ at each scale. Under the same grid convention, $\tilde N_\varepsilon=N_\varepsilon(P(\varepsilon))\le N_\varepsilon(E_n)$ by inclusion. A box can miss every sample even when it intersects the geometry. The count for a fixed cloud becomes $|P|$ at sufficiently small $\varepsilon$. Comparing $\hat D_W$ with $D$ measures how the finite construction behaves relative to its limit over the selected scales.
 
-#### Depth and resolution limits
+## Depth and resolution limits
 
 Let $\xi=\varepsilon b^n$ be the box side in units of the stage-$n$ feature, and put $R(n,\varepsilon)=\ln N_\varepsilon(E_n)/(-\ln\varepsilon)$ for $0<\varepsilon<1$.
 
@@ -127,7 +127,7 @@ $$
 
 The first identity follows from Proposition 5.1. For fixed $\varepsilon$, the hypothesis of Proposition 6.2 eventually holds, so $|R(n,\varepsilon)-\ln N_\varepsilon(E)/(-\ln\varepsilon)|\le\ln 9/(-\ln\varepsilon)$. This bound tends to zero with $\varepsilon$, giving the second identity. The same argument applies along any path with $\varepsilon\downarrow0$ and $\xi\ge1$. It controls the logarithmic ratio and allows variation in slopes over a fixed window.
 
-##### Sierpiński stabilisation
+### Sierpiński stabilisation
 
 **Proposition 6.4.** On any axis-aligned grid of square cells of side $\varepsilon$, $N_\varepsilon(S_n)$ is non-increasing in $n$. If
 
@@ -143,11 +143,11 @@ Take a point of $S_n$ in an occupied cell. Shrink the cell by an equal, sufficie
 
 The $S_6$ counts therefore equal the limit counts at all dyadic scales $\varepsilon\ge2^{-8}$. On the fine window $i=6,\ldots,10$, equality holds at every scale from $n=8$ onwards. The [stabilisation experiment](results.md#fixed-scale-count-stabilisation) documents the first stage of equality. Its Koch results compare with the finite proxy $K_9$.
 
-#### Crossover models
+## Crossover models
 
 At $\varepsilon$ comparable to the unit diameter, a few cells can determine the slope. When $\xi\ll1$, a box resolves individual segments or filled triangles, and the finite construction governs the count. The following offset averages motivate descriptions of that regime. Applying them to a fixed grid introduces alignment effects and, when summing components, shared cells.
 
-##### Segment counts
+### Segment counts
 
 Average the grid origin uniformly over $[0,\varepsilon)^2$. A segment of length $\ell$ at angle $\theta$ crosses, on average, $\ell|\cos\theta|/\varepsilon$ vertical lines and $\ell|\sin\theta|/\varepsilon$ horizontal lines. Corner crossings occur on a set of offsets of measure zero. Thus the mean count for a single segment is
 
@@ -165,7 +165,7 @@ $$
 
 Here $c_1\approx1.183$ and $c_n\to1.244$. The model has slope $-1$ in log-transformed coordinates at fixed $n$.
 
-##### Triangle counts
+### Triangle counts
 
 For a convex set $T$ of area $A$ and coordinate widths $w_x,w_y$, the same offset average gives
 
@@ -193,7 +193,7 @@ $$
 
 The projected widths determine the leading departure of this model from the area law as $\xi$ increases from zero. The omitted constants and shared-cell corrections become material near the crossover. The [crossover experiment](results.md#crossover-scaling) compares this differential slope with finite octave secants plotted at their geometric midpoint, where $\xi_{\mathrm{mid}}=\sqrt2\,\varepsilon b^n$ for the octave $[\varepsilon,2\varepsilon]$.
 
-##### Grid alignment
+### Grid alignment
 
 The rescaling from $(n,\varepsilon)$ to $(n-1,2\varepsilon)$ preserves $\xi$ for Sierpiński. On the anchored dyadic grid, the first two corner copies have aligned horizontal translations in units of $\varepsilon$ whenever $\varepsilon\le1/2$. For $\varepsilon\le1/4$ the third copy is aligned horizontally as well, but its vertical translation is incommensurate with that grid. Approximate additivity and weak dependence on the induced offsets would give $N_\varepsilon(S_n)\approx3N_{2\varepsilon}(S_{n-1})$, which would favour coincident slope curves in $\xi$. Shared cells, boundary conventions and changing offsets limit this argument. For Koch, rotations of $\pm\pi/3$ also change grid orientation, and the refinement $\varepsilon\mapsto3\varepsilon$ does not preserve the dyadic scale sequence. These mechanisms motivate the comparison, whose accuracy is empirical.
 

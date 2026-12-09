@@ -1,8 +1,8 @@
-### Methods
+# Methods
 
 We evaluate the Koch polylines $K_n$ and the unions of filled Sierpiński triangles $S_n$ for $n=1,\ldots,6$ at box sides $\varepsilon_i=2^{-i}$ for $i=1,\ldots,10$. The [mathematical foundations](mathematics.md) define the sets, their limiting dimensions $D$ and the occupancy count $N_\varepsilon(E)$ for a set $E$. The [box-counting script](../scripts/run_analysis.py) calls [FractalExperiment](../src/fractal_dimension/pipeline.py), using the vertices and triangles constructed in [fractals.py](../src/fractal_dimension/fractals.py).
 
-#### Grid definition and box counting
+## Grid definition and box counting
 
 An offset $o=(o_x,o_y)$ and side $\varepsilon$ specify the cells
 
@@ -21,11 +21,11 @@ The [segment counter](../src/fractal_dimension/boxcount.py) splits each segment 
 
 A previous independent exact-arithmetic comparison reported agreement for 240 anchored cases (two geometries, six depths, ten dyadic scales and two boundary conventions) and 64 translated cases. The independent counter is absent from this repository. The [test suite](../tests/test_fractal_dimension.py) includes hand counts, frozen counts, distances of non-tied vertices from grid lines for the depths and dyadic scales above, dyadic nesting and Sierpiński stabilisation. The earlier oracle comparison did not cover the full triadic, quarter-octave or higher-depth designs. The CSV label `N_exact` identifies the geometry-based counter within this validation scope.
 
-#### Point sampling
+## Point sampling
 
 The original investigation counted cells occupied by a scale-dependent cloud. At base density the Koch sampler steps along each segment with maximum spacing $\varepsilon/4$; the Sierpiński sampler uses a Cartesian mesh of spacing $\varepsilon/3$ inside the triangles. For a cloud contained in the geometry, the sampled count $\tilde N_\varepsilon$ satisfies $\tilde N_\varepsilon\le N_\varepsilon$. With $\tilde N_1$ and $\tilde N_2$ denoting sampled counts at base and double density at a fixed scale, `delta_percent` reports $100\lvert\tilde N_2-\tilde N_1\rvert/\tilde N_2$. Two densities can miss the same cells. The deficit against the geometry-based count is $100(N_\varepsilon-\tilde N_1)/N_\varepsilon$.
 
-#### Scale windows and regression
+## Scale windows and regression
 
 Set $x_k=\ln\varepsilon_k$ and $y_k=\ln N_{\varepsilon_k}(E)$ in a window $W$ of $m$ consecutive scales. The [regression module](../src/fractal_dimension/regression.py) fits an intercept and a slope by ordinary least squares, giving
 
@@ -58,7 +58,7 @@ The full, coarse and fine windows use indices $1$–$10$, $1$–$5$ and $6$–$1
 
 Here $b=3$ for Koch and $b=2$ for Sierpiński. The CSV field `iteration` records depth $n$. The log-linear fit describes the original rate model over the observed depths. Its coefficient $\lambda$ is descriptive.
 
-#### Sensitivity and window selection
+## Sensitivity and window selection
 
 We further examine crossover scaling, fixed-scale stabilisation, grid placement and window selection. The [sensitivity analysis script](../scripts/extensions.py) writes seven tables and two figures to [results/extensions/](../results/extensions/). The characteristic scale is $\xi=\varepsilon b^n$, the side of a box in units of the smallest construction length.
 
@@ -69,7 +69,7 @@ We further examine crossover scaling, fixed-scale stabilisation, grid placement 
 | E3. Grid and scales  | Compares the anchored fine fit with fits to the per-scale mean and minimum of counts over 16 phases $o/\varepsilon=((u+1/2)/4,(v+1/2)/4)$, $u,v\in\{0,1,2,3\}$. Each single-offset fit holds the relative phase fixed. The table also reports their range and anchored Koch fits on two triadic windows.                                                                                                                                                             |
 | E4. Window selection | For $c=1$ and $c=2$, considers dyadic scales with $cb^{-n}\le\varepsilon\le1/4$. It minimises the range of local slopes over contiguous windows of at least five scales, preferring a wider window on an exact tie and then the coarsest starting scale. The known $D$ is used after selection to evaluate error.                                                                                                                                                    |
 
-#### Outputs and reproducibility
+## Outputs and reproducibility
 
 The [construction figure](../results/fig_construction.png) shows the occupied boxes at $\varepsilon=1/16$ for depths 1 to 3. The [log–log counts](../results/fig_loglog.png), [local slopes](../results/fig_local_slopes.png) and [full-window residuals](../results/fig_residuals.png) show scaling and departures from linearity. The [window heatmap](../results/fig_window_heatmap.png) and [depth trajectories](../results/fig_error_vs_n.png) track signed error. The [deficit plot](../results/fig_sampling_deficit.png) isolates sampling losses. The sensitivity figures compare [octave secants](../results/extensions/fig_e1_collapse.png) with the derivative of a smoothed area and projected-width model, and show the [normalised counts](../results/extensions/fig_e1_prefactor.png) of the deepest approximants.
 
