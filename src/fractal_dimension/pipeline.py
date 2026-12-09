@@ -61,7 +61,9 @@ class FractalExperiment:
         The default counts intersections with the geometry. Use method="sampled"
         to count cells hit by a point cloud. Density affects only sampling.
         """
-        method = method or self.method
+        method = self.method if method is None else method
+        if method not in ("exact", "sampled"):
+            raise ValueError("method must be 'exact' or 'sampled'")
         geom = self.geometry(name, iterations)
         if method == "exact":
             fn = count_segments if name == "koch" else count_triangles
