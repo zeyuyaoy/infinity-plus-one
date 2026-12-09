@@ -1,59 +1,32 @@
-### How Scale Choice Changes Box-Counting Fractal Dimension Estimates
+### Scale dependence in box-counting dimension estimates
 
-How does the choice of box-size window $[\varepsilon_{\min}, \varepsilon_{\max}]$ affect the box-counting dimension estimate $D_{\text{est}}$ for finite-iteration approximations $(n = 1..6)$ of the Koch curve and the Sierpiński triangle when the grid is anchored at $(0, 0)$ and scaled to $[0, 1]^2$? Using power-of-two scales $\varepsilon_i = 2^{-i}$ for $i = 1..10$, grids anchored at $(0, 0)$, and normalized geometries in $[0, 1]^2$, we fit log-log regressions across full, coarse, fine, and sliding windows.
+This study measures how the choice of box sizes affects log–log slope estimates for the Koch polylines $K_n$ and filled Sierpiński approximants $S_n$. We count intersected boxes on an anchored dyadic grid at sides $\varepsilon_i=2^{-i}$ for $i=1,\ldots,10$ and depths $n=1,\ldots,6$. We further examine the effects of grid placement, scale spacing and construction depth.
 
-We report:
+The finite sets have box dimensions $1$ and $2$, respectively. Their limiting fractals have dimensions $D_K=\ln 4/\ln 3$ and $D_S=\ln 3/\ln 2$. The negative fitted slope $\hat D_W$ over a window $W$ measures finite-scale resemblance to the limit. At fixed $n$, refining the grid eventually resolves segments or filled triangles. Increasing $n$ at fixed resolution moves the smallest construction length below the box size, changing which scaling behaviour the fit samples. The [mathematical analysis](docs/mathematics.md) quantifies the dependence on scale and proves Sierpiński count stabilisation.
 
-- slope-based estimates $D_{\text{est}} = -m$
-- coefficient of determination $R^2$
-- residual diagnostics (RMSE, max residual)
-- absolute and relative errors against the theoretical benchmarks
+#### Results
 
-  - $D_{\text{Koch}} = \ln(4) / \ln(3) \approx 1.2619$
-  - $D_{\text{Sier}} = \ln(3) / \ln(2) \approx 1.5850$
+On the five finest dyadic scales, the signed error $\hat D_W-D$ changes from $-0.258$ to $-0.001$ for Koch and from $+0.381$ to $+0.052$ for Sierpiński between depths 1 and 6. All fine-window fits have $R^2\ge 0.997$. At Koch depth 6 the error ranges from $-0.056$ to $-0.022$ over 16 translated grids, under the shifted-grid boundary convention. The near-zero anchored error is specific to its counting setup. On the anchored dyadic fine window, Sierpiński counts equal the limit counts from depth 8, leaving a signed error of $+0.004$. The corresponding Koch experiments use $K_9$ as a proxy. At the finest dyadic scale, the counts for $K_8$ and $K_9$ differ.
 
-#### Reproduce Results
+Point sampling missed up to 6.5% of occupied Koch boxes and 15.9% of occupied Sierpiński boxes at $\varepsilon\le 2^{-5}$. The [results](docs/results.md) give the window and grid comparisons. The [methodology](docs/methodology.md) specifies the counting conventions, floating-point limitations and output schema.
 
-**1. Create a virtual environment and install dependencies**
+#### Reproducibility
 
-```bash
+Run from the repository root with Python 3.10 or later.
+
+~~~bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-```
+python -m pip install -e ".[dev]"
+python scripts/run_analysis.py
+python scripts/extensions.py
+python -m pytest
+~~~
 
-**2. Run the end-to-end pipeline**
+The scripts write their outputs to [results/](results/) and [results/extensions/](results/extensions/), respectively. Each accepts an alternative `--output` directory.
 
-(Produces tables and plots in `results/`.)
+#### Study provenance
 
-```bash
-python scripts/run_analysis.py --output results --max-iter 6 --quick-density
-```
+The repository supports an International Baccalaureate Mathematics: analysis and approaches HL internal assessment from the May 2026 session.
 
-Arguments:
-
-- `--output`: Directory for output files (default: `results`)
-- `--max-iter`: Maximum iteration depth (default: 6)
-- `--quick-density`: Sample a subset of epsilons for density check (faster)
-- `--parallel`: Run density check in parallel
-
-**3. Inspect outputs**
-
-Data tables:
-
-- `iteration_accuracy.csv`: Summary of convergence metrics (D_est, Error, RMSE, Stability) for each iteration.
-- `*_all_residuals.csv`: Detailed residual data for every epsilon and iteration.
-- `*_window_residuals.csv`: Residuals for specific window presets (fine, coarse, full).
-- `*_counts.csv` and `*_regressions.csv`: Raw box counts and regression results for each fractal/iteration.
-
-Visualizations:
-
-- `*_residuals_scatter.png`: Scatter plot of residuals vs. epsilon, colored by iteration.
-- `*_window_residuals_scatter.png`: Scatter plot of residuals vs. epsilon, colored by window type.
-- `*_loglog.png`: Log-log plots of box counts vs. epsilon.
-- `*_convergence_loglog.png`: Combined log-log plots for multiple iterations.
-- `*_error_heatmap.png`: Heatmap of relative errors across different window starts.
-
-#### License
-
-Released under the MIT License. See [`LICENSE`](LICENSE) for details.
+The repository is distributed under the [MIT licence](LICENSE).
