@@ -1,285 +1,148 @@
-"""Fractal generators for Koch curve and Sierpiński triangle."""
+"""Construct finite Koch polylines and filled Sierpiński triangles, and sample points from them."""
 
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import List, Sequence, Tuple
+from typing import List, Sequence
 
 import numpy as np
 
-Point = Tuple[float, float]
+MAX_ITER = 10
+SQRT3_2 = math.sqrt(3) / 2
+
+# Counter-clockwise rotation by pi/3: turns the middle third of a segment
+# into the left side of the outward equilateral "bump"
+_ROT60 = np.array([[0.5, -SQRT3_2], [SQRT3_2, 0.5]])
 
 
-def _sample_polyline(vertices: np.ndarray, samples_per_segment: int) -> np.ndarray:
-    """Return evenly spaced points along a polyline defined by ``vertices``.
-
-    The sampler includes the starting vertex of each segment but drops interior
-    duplicates to preserve deterministic ordering and avoid overlapping points.
-    """
-
-    points: List[np.ndarray] = []
-    for start, end in zip(vertices[:-1], vertices[1:]):
-        segment = end - start
-        for i in range(samples_per_segment):
-            t = i / samples_per_segment
-            points.append(start + t * segment)
-    points.append(vertices[-1])
-    return np.vstack(points)
+def _check_iterations(iterations: int) -> None:
+    if not 0 <= iterations <= MAX_ITER:
+        raise ValueError(f"iterations must be between 0 and {MAX_ITER}")
 
 
 def _koch_iteration(vertices: np.ndarray) -> np.ndarray:
-    """Apply a single Koch iteration to a list of vertices."""
-
-    new_vertices: List[np.ndarray] = []
-    rotation = np.array(
-        [
-            [math.cos(math.pi / 3), -math.sin(math.pi / 3)],
-            [math.sin(math.pi / 3), math.cos(math.pi / 3)],
-        ]
-    )
-    for start, end in zip(vertices[:-1], vertices[1:]):
-        segment = end - start
-        a = start + segment / 3
-        c = start + 2 * segment / 3
-        b = a + rotation @ (segment / 3)
-        new_vertices.extend([start, a, b, c])
-    new_vertices.append(vertices[-1])
-    return np.vstack(new_vertices)
-
-
-def generate_koch_curve(
-    *, iterations: int = 4, samples_per_segment: int = 120
-) -> np.ndarray:
-    """Generate a normalized polyline approximation of the Koch curve.
-
-    Args:
-        iterations (int): Number of Koch iterations to apply (1 <= n <= 6).
-        samples_per_segment (int): Interpolation points per segment for stable box counts.
-
-    Returns:
-        np.ndarray: Array of shape (N, 2) of points in [0, 1]^2 anchored at the origin.
-    """
-
-    if not 1 <= iterations <= 6:
-        raise ValueError("iterations must be between 1 and 6")
-    vertices = np.array([[0.0, 0.0], [1.0, 0.0]], dtype=float)
-    for _ in range(iterations):
-        vertices = _koch_iteration(vertices)
-    return _sample_polyline(vertices, samples_per_segment)
-
-
-def _subdivide_triangle(triangle: np.ndarray) -> List[np.ndarray]:
-    """Return the three corner triangles after removing the central hole.
-
-    Args:
-        triangle (np.ndarray): Array of shape (3, 2) representing the vertices of the triangle.
-
-    Returns:
-        List[np.ndarray]: List of three arrays, each of shape (3, 2), representing the sub-triangles.
-    """
-
-    a, b, c = triangle
-    ab = (a + b) / 2
-    ac = (a + c) / 2
-    bc = (b + c) / 2
-    return [
-        np.vstack([a, ab, ac]),
-        np.vstack([ab, b, bc]),
-        np.vstack([ac, bc, c]),
-    ]
-
-
-def _triangle_grid(triangle: np.ndarray, samples: int) -> np.ndarray:
-    """Create deterministic barycentric grid samples inside a triangle.
-
-    Args:
-        triangle (np.ndarray): Array of shape (3, 2) representing the vertices of the triangle.
-        samples (int): Approximate number of points to generate.
-
-    Returns:
-        np.ndarray: Array of shape (N, 2) containing the sampled points.
-    """
-
-    base = int(math.sqrt(samples)) or 1
-    us = np.linspace(0, 1, base, endpoint=False)
-    vs = np.linspace(0, 1, base, endpoint=False)
-    points: List[np.ndarray] = []
-    a, b, c = triangle
-    for u in us:
-        for v in vs:
-            if u + v < 1:
-                w = 1 - u - v
-                points.append(u * a + v * b + w * c)
-    points.extend([a, b, c])
-    return np.vstack(points)
-
-
-def generate_sierpinski_triangle(
-    *, iterations: int = 4, samples_per_triangle: int = 120
-) -> np.ndarray:
-    """Generate a point cloud approximation of the Sierpiński triangle.
-
-    Args:
-        iterations (int): Number of recursive subdivisions to apply (1 <= n <= 6).
-        samples_per_triangle (int): Points to sample per smallest triangle.
-
-    Returns:
-        np.ndarray: Array of shape (N, 2) of points in [0, 1]^2.
-    """
-
-    if not 1 <= iterations <= 6:
-        raise ValueError("iterations must be between 1 and 6")
-    base_height = math.sqrt(3) / 2
-    triangles: List[np.ndarray] = [
-        np.array([[0.0, 0.0], [1.0, 0.0], [0.5, base_height]], dtype=float)
-    ]
-    for _ in range(iterations):
-        refined: List[np.ndarray] = []
-        for tri in triangles:
-            refined.extend(_subdivide_triangle(tri))
-        triangles = refined
-
-    samples = [_triangle_grid(tri, samples_per_triangle) for tri in triangles]
-    return np.vstack(samples)
+    """Replace each segment with four one-third-length segments, forming a bump on its middle third."""
+    p, q = vertices[:-1], vertices[1:]
+    u = (q - p) / 3
+    a = p + u
+    b = a + u @ _ROT60.T
+    c = p + 2 * u
+    out = np.stack([p, a, b, c], axis=1).reshape(-1, 2)
+    return np.vstack([out, vertices[-1:]])
 
 
 def get_koch_vertices(iterations: int) -> np.ndarray:
-    """Generate the vertices of the Koch curve at a given iteration.
-
-    Args:
-        iterations (int): Number of Koch iterations (1 <= n <= 6).
-
-    Returns:
-        np.ndarray: Array of shape (N, 2) representing the vertices.
-    """
-    if not 1 <= iterations <= 6:
-        raise ValueError("iterations must be between 1 and 6")
-    vertices = np.array([[0.0, 0.0], [1.0, 0.0]], dtype=float)
+    """Return the 4**iterations + 1 Koch vertices in order from (0, 0) to (1, 0)."""
+    _check_iterations(iterations)
+    vertices = np.array([[0.0, 0.0], [1.0, 0.0]])
     for _ in range(iterations):
         vertices = _koch_iteration(vertices)
     return vertices
 
 
-def sample_koch_with_epsilon(vertices: np.ndarray, epsilon: float) -> np.ndarray:
-    """Sample points along the Koch curve segments with spacing epsilon/4.
-
-    Args:
-        vertices (np.ndarray): Vertices of the Koch curve.
-        epsilon (float): Box size epsilon.
-
-    Returns:
-        np.ndarray: Array of sampled points.
-    """
-    p1 = vertices[0]
-    p2 = vertices[1]
-    seg_len = np.linalg.norm(p2 - p1)
-
-    spacing = epsilon / 4.0
-    samples_per_segment = math.ceil(seg_len / spacing)
-
-    return _sample_polyline(vertices, samples_per_segment)
+def _subdivide_triangle(triangle: np.ndarray) -> List[np.ndarray]:
+    """Join the edge midpoints and return the three corner triangles."""
+    a, b, c = triangle
+    ab, ac, bc = (a + b) / 2, (a + c) / 2, (b + c) / 2
+    return [np.vstack([a, ab, ac]), np.vstack([ab, b, bc]), np.vstack([ac, bc, c])]
 
 
 def get_sierpinski_triangles(iterations: int) -> List[np.ndarray]:
-    """Generate the list of filled triangles for the Sierpiński triangle.
-
-    Args:
-        iterations (int): Number of recursive subdivisions (1 <= n <= 6).
-
-    Returns:
-        List[np.ndarray]: List of triangles, each shape (3, 2).
-    """
-    if not 1 <= iterations <= 6:
-        raise ValueError("iterations must be between 1 and 6")
-    base_height = math.sqrt(3) / 2
-    triangles: List[np.ndarray] = [
-        np.array([[0.0, 0.0], [1.0, 0.0], [0.5, base_height]], dtype=float)
-    ]
+    """Return the 3**iterations filled Sierpiński triangles as (3, 2) vertex arrays."""
+    _check_iterations(iterations)
+    triangles = [np.array([[0.0, 0.0], [1.0, 0.0], [0.5, SQRT3_2]])]
     for _ in range(iterations):
-        refined: List[np.ndarray] = []
-        for tri in triangles:
-            refined.extend(_subdivide_triangle(tri))
-        triangles = refined
+        triangles = [t for tri in triangles for t in _subdivide_triangle(tri)]
     return triangles
 
 
+def _sample_polyline(vertices: np.ndarray, samples_per_segment: int) -> np.ndarray:
+    """Sample each segment without its endpoint, then append the final vertex."""
+    t = np.arange(samples_per_segment) / samples_per_segment
+    p, q = vertices[:-1], vertices[1:]
+    pts = p[:, None, :] + t[None, :, None] * (q - p)[:, None, :]
+    return np.vstack([pts.reshape(-1, 2), vertices[-1:]])
+
+
+def sample_koch_with_epsilon(vertices: np.ndarray, epsilon: float) -> np.ndarray:
+    """Sample an equal-length Koch polyline at intervals of at most epsilon/4."""
+    seg_len = float(np.linalg.norm(vertices[1] - vertices[0]))
+    return _sample_polyline(vertices, max(1, math.ceil(seg_len / (epsilon / 4))))
+
+
+def generate_koch_curve(*, iterations: int = 4, samples_per_segment: int = 120) -> np.ndarray:
+    """Return a point cloud on :math:`K_n` with a fixed number of samples per segment."""
+    return _sample_polyline(get_koch_vertices(iterations), samples_per_segment)
+
+
 def _is_point_in_triangle_vectorized(pts: np.ndarray, tri: np.ndarray) -> np.ndarray:
-    """Check if points are inside a triangle using barycentric coordinates (vectorized)."""
+    """Find points inside or on the triangle using barycentric coordinates."""
     a, b, c = tri
-    v0 = c - a
-    v1 = b - a
-    v2 = pts - a
-
-    dot00 = np.dot(v0, v0)
-    dot01 = np.dot(v0, v1)
-
-    dot02 = np.sum(v0 * v2, axis=1)
-    dot11 = np.dot(v1, v1)
-    dot12 = np.sum(v1 * v2, axis=1)
-
-    inv_denom = 1 / (dot00 * dot11 - dot01 * dot01)
-    u = (dot11 * dot02 - dot01 * dot12) * inv_denom
-    v = (dot00 * dot12 - dot01 * dot02) * inv_denom
-
+    v0, v1, v2 = c - a, b - a, pts - a
+    d00, d01, d11 = v0 @ v0, v0 @ v1, v1 @ v1
+    d02, d12 = v2 @ v0, v2 @ v1
+    inv = 1.0 / (d00 * d11 - d01 * d01)
+    u = (d11 * d02 - d01 * d12) * inv
+    v = (d00 * d12 - d01 * d02) * inv
     return (u >= 0) & (v >= 0) & (u + v <= 1)
 
 
-def sample_sierpinski_with_epsilon(
-    triangles: List[np.ndarray], epsilon: float
-) -> np.ndarray:
-    """Sample points using a Cartesian grid with spacing epsilon/3.
+def sample_sierpinski_with_epsilon(triangles: List[np.ndarray], epsilon: float) -> np.ndarray:
+    """Sample points on an epsilon/3 lattice inside the triangles.
 
-    Args:
-        triangles (List[np.ndarray]): List of filled triangles.
-        epsilon (float): Box size epsilon.
-
-    Returns:
-        np.ndarray: Array of sampled points inside the triangles.
+    A triangle smaller than the lattice spacing can be missed entirely.
     """
     spacing = epsilon / 3.0
-    points_list = []
-
+    out = []
     for tri in triangles:
-        min_x, max_x = np.min(tri[:, 0]), np.max(tri[:, 0])
-        min_y, max_y = np.min(tri[:, 1]), np.max(tri[:, 1])
+        lo = np.floor(tri.min(axis=0) / spacing).astype(int)
+        hi = np.ceil(tri.max(axis=0) / spacing).astype(int)
+        xx, yy = np.meshgrid(np.arange(lo[0], hi[0] + 1), np.arange(lo[1], hi[1] + 1))
+        pts = np.column_stack([xx.ravel(), yy.ravel()]) * spacing
+        out.append(pts[_is_point_in_triangle_vectorized(pts, tri)])
+    pts = np.vstack(out) if out else np.zeros((0, 2))
+    return np.unique(pts, axis=0)
 
-        i_start = math.floor(min_x / spacing)
-        i_end = math.ceil(max_x / spacing)
-        j_start = math.floor(min_y / spacing)
-        j_end = math.ceil(max_y / spacing)
 
-        i = np.arange(i_start, i_end + 1)
-        j = np.arange(j_start, j_end + 1)
-        if len(i) == 0 or len(j) == 0:
-            continue
-
-        xx, yy = np.meshgrid(i * spacing, j * spacing)
-        pts = np.column_stack((xx.ravel(), yy.ravel()))
-
-        if len(pts) > 0:
-            mask = _is_point_in_triangle_vectorized(pts, tri)
-            points_list.append(pts[mask])
-
-    if not points_list:
-        return np.zeros((0, 2))
-
-    all_points = np.vstack(points_list)
-    return np.unique(all_points, axis=0)
+def generate_sierpinski_triangle(*, iterations: int = 4, samples_per_triangle: int = 120) -> np.ndarray:
+    """Return a point cloud on :math:`S_n` from a barycentric grid in every triangle."""
+    base = max(1, int(math.sqrt(samples_per_triangle)))
+    g = np.arange(base) / base
+    u, v = np.meshgrid(g, g)
+    keep = (u + v) < 1
+    u, v = u[keep], v[keep]
+    w = 1 - u - v
+    pts = []
+    for a, b, c in get_sierpinski_triangles(iterations):
+        pts.append(np.outer(u, a) + np.outer(v, b) + np.outer(w, c))
+        pts.append(np.vstack([a, b, c]))
+    return np.vstack(pts)
 
 
 @dataclass(frozen=True)
 class FractalSpec:
-    """Specification for a fractal instance used in experiments."""
+    """Describe a self-similar construction with copies of a common ratio.
+
+    The similarity dimension is ln(copies) / ln(1 / ratio). It gives the
+    Hausdorff and box dimensions of the limit under the open set condition.
+    """
 
     name: str
-    generator: str
-    theoretical_dimension: float
+    copies: int
+    ratio: float
+
+    @property
+    def theoretical_dimension(self) -> float:
+        return math.log(self.copies) / math.log(1 / self.ratio)
+
+    @property
+    def scale_base(self) -> float:
+        """Return the reciprocal of the contraction ratio."""
+        return 1 / self.ratio
 
 
 DEFAULT_SPECS: Sequence[FractalSpec] = (
-    FractalSpec("koch", "generate_koch_curve", math.log(4) / math.log(3)),
-    FractalSpec(
-        "sierpinski", "generate_sierpinski_triangle", math.log(3) / math.log(2)
-    ),
+    FractalSpec("koch", copies=4, ratio=1 / 3),
+    FractalSpec("sierpinski", copies=3, ratio=1 / 2),
 )

@@ -1,43 +1,203 @@
+"""Test box-counting conventions, geometric invariants and regression identities."""
+
 import math
 
 import numpy as np
+import pytest
 
-from fractal_dimension.boxcount import box_count
+from fractal_dimension import (
+    FractalExperiment,
+    box_count,
+    count_segments,
+    count_triangles,
+    fit_scaling_relationship,
+    get_koch_vertices,
+    get_sierpinski_triangles,
+    local_slopes,
+)
 from fractal_dimension.fractals import (
     DEFAULT_SPECS,
-    generate_koch_curve,
+    sample_koch_with_epsilon,
+    sample_sierpinski_with_epsilon,
 )
-from fractal_dimension.pipeline import FractalExperiment
+
+DYADIC = [2.0 ** -i for i in range(1, 9)]
 
 
-def test_box_counts_monotone():
-    points = generate_koch_curve(iterations=2, samples_per_segment=40)
-    eps = np.array([2 ** (-i) for i in range(1, 8)], dtype=float)
-    counts = box_count(points, eps)
-    assert counts["counts"].is_monotonic_increasing
+def _area(t):
+    (ax, ay), (bx, by), (cx, cy) = t
+    return abs((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) / 2
 
 
-def test_dimension_trends_toward_theory():
+@pytest.mark.parametrize("n", range(0, 6))
+def test_koch_segment_count_and_length(n):
+    v = get_koch_vertices(n)
+    seg = np.linalg.norm(np.diff(v, axis=0), axis=1)
+    assert len(seg) == 4 ** n
+    assert np.allclose(seg, 3.0 ** -n)
+    assert math.isclose(seg.sum(), (4 / 3) ** n)
+    assert np.allclose(v[0], [0, 0]) and np.allclose(v[-1], [1, 0])
+    assert v[:, 1].min() >= -1e-12
+    if n > 0:
+        assert math.isclose(v[:, 1].max(), math.sqrt(3) / 6)
+
+
+@pytest.mark.parametrize("n", range(0, 6))
+def test_sierpinski_count_and_area(n):
+    tris = get_sierpinski_triangles(n)
+    assert len(tris) == 3 ** n
+    assert math.isclose(sum(_area(t) for t in tris), (3 / 4) ** n * math.sqrt(3) / 4)
+
+
+def test_similarity_dimensions():
+    koch, sier = DEFAULT_SPECS
+    assert math.isclose(koch.theoretical_dimension, math.log(4) / math.log(3))
+    assert math.isclose(sier.theoretical_dimension, math.log(3) / math.log(2))
+
+
+@pytest.mark.parametrize("eps", DYADIC)
+def test_unit_segment_and_unit_square(eps):
+    assert count_segments(np.array([[0, 0], [1, 0.0]]), eps) == round(1 / eps)
+    square = [np.array([[0, 0], [1, 0], [0, 1.0]]), np.array([[1, 0], [1, 1], [0, 1.0]])]
+    assert count_triangles(square, eps) == round(1 / eps) ** 2
+
+
+def test_hand_computed_prefractal_counts():
+    k1, s1 = get_koch_vertices(1), get_sierpinski_triangles(1)
+    assert [count_segments(k1, e) for e in (0.5, 0.25)] == [2, 6]
+    assert [count_triangles(s1, e) for e in (0.5, 0.25)] == [4, 12]
+
+
+def test_endpoint_does_not_add_a_column():
+    # (1, 0) lies in the last column of the tiling of [0,1]^2, not in a column 1/eps
+    pts = np.array([[0.0, 0.0], [1.0, 0.0]])
+    assert box_count(pts, [0.5])["counts"].iloc[0] == 2
+
+
+@pytest.mark.parametrize("n", [1, 2, 3])
+def test_sampled_counts_are_lower_bounds(n):
+    kv, st = get_koch_vertices(n), get_sierpinski_triangles(n)
+    for eps in DYADIC[:6]:
+        assert box_count(sample_koch_with_epsilon(kv, eps), [eps])["counts"].iloc[0] <= count_segments(kv, eps)
+        assert box_count(sample_sierpinski_with_epsilon(st, eps), [eps])["counts"].iloc[0] <= count_triangles(st, eps)
+
+
+@pytest.mark.parametrize("n", [2, 3, 4])
+def test_dyadic_nesting_bounds(n):
+    """The grids are nested: N(eps) <= N(eps/2) <= 4 N(eps), and N(eps) <= eps^-2."""
+    for count, geom in ((count_segments, get_koch_vertices(n)), (count_triangles, get_sierpinski_triangles(n))):
+        N = [count(geom, e) for e in DYADIC]
+        for e, a, b in zip(DYADIC, N[:-1], N[1:]):
+            assert a <= b <= 4 * a
+            assert a <= round(1 / e) ** 2
+
+
+@pytest.mark.parametrize("offset", [(0.1, 0.0), (0.013, 0.37), (0.5, 0.5)])
+def test_offset_counts_within_factor_four(offset):
+    """Each box of one grid meets at most 4 boxes of a translated grid of equal size."""
+    kv = get_koch_vertices(3)
+    for eps in DYADIC[:6]:
+        n0 = count_segments(kv, eps, offset=(0.0, 0.0), close_unit=False)
+        n1 = count_segments(kv, eps, offset=(offset[0] * eps, offset[1] * eps))
+        assert n0 / 4 <= n1 <= 4 * n0
+
+
+def test_ols_recovers_exact_power_law():
+    eps = np.array(DYADIC)
+    res = fit_scaling_relationship(np.log(eps), np.log(7.0 * eps ** -1.5), 1.5)
+    assert math.isclose(res.d_est, 1.5) and math.isclose(res.r2, 1.0)
+    assert res.rmse < 1e-12 and res.abs_error < 1e-12
+
+
+@pytest.mark.parametrize("m", [5, 10])
+def test_ols_slope_is_weighted_mean_of_local_slopes(m):
+    rng = np.random.default_rng(0)
+    x = -np.log(2) * np.arange(1, m + 1)
+    y = rng.normal(size=m).cumsum()
+    s = np.diff(y) / np.diff(x)
+    k = np.arange(1, m)
+    w = 6 * k * (m - k) / (m * (m * m - 1))
+    assert math.isclose(w.sum(), 1.0)
+    assert math.isclose(fit_scaling_relationship(x, y).slope, (w * s).sum())
+
+
+def test_local_slopes_order_independent():
+    x, y = np.log(np.array(DYADIC)), np.arange(len(DYADIC), dtype=float) ** 1.3
+    a, b = local_slopes(x, y), local_slopes(x[::-1], y[::-1])
+    assert np.allclose(a.to_numpy(), b.to_numpy())
+
+
+def test_pipeline_scale_order_and_determinism():
+    exp = FractalExperiment(eps_powers=range(1, 7))
+    r1, r2 = exp.run("koch", 2), exp.run("koch", 2)
+    assert r1.counts["epsilon"].is_monotonic_decreasing
+    assert r1.counts.equals(r2.counts) and r1.regressions.equals(r2.regressions)
+    assert (r1.counts["log_epsilon"] < 0).all()
+
+
+GOLDEN = {
+    ("koch", 1): [2, 6, 12, 24, 50, 100, 200, 402, 806, 1614],
+    ("koch", 3): [2, 6, 14, 32, 88, 174, 360, 738, 1494, 2992],
+    ("koch", 6): [2, 6, 14, 32, 90, 200, 536, 1238, 3092, 6590],
+    ("sierpinski", 1): [4, 12, 36, 120, 408, 1480, 5606, 21912, 86358, 342836],
+    ("sierpinski", 3): [4, 12, 36, 114, 354, 1128, 3726, 13468, 50910, 197598],
+    ("sierpinski", 6): [4, 12, 36, 114, 354, 1076, 3228, 9780, 30510, 101816],
+}
+
+
+@pytest.mark.parametrize("key", list(GOLDEN))
+def test_golden_exact_counts(key):
+    name, n = key
     exp = FractalExperiment()
-    prior_error = math.inf
-    for n in range(2, 5):
-        result = exp.run("koch", iterations=n, sample_density=60)
-        d_est = result.regressions.loc[
-            result.regressions["window"] == "fine", "d_est"
-        ].iloc[0]
-        error = abs(d_est - DEFAULT_SPECS[0].theoretical_dimension)
-        assert error < prior_error
-        prior_error = error
+    assert exp.counts_table(name, n)["counts"].tolist() == GOLDEN[key]
 
 
-def test_resampling_stability():
+@pytest.mark.parametrize("name", ["koch", "sierpinski"])
+def test_unit_closure_removes_exactly_one_column(name):
+    """Without the closure, the single point (1, 0) occupies one extra box."""
     exp = FractalExperiment()
-    low_density = exp.run("sierpinski", iterations=3, sample_density=240)
-    high_density = exp.run("sierpinski", iterations=3, sample_density=300)
-    low_est = low_density.regressions.loc[
-        low_density.regressions["window"] == "fine", "d_est"
-    ].iloc[0]
-    high_est = high_density.regressions.loc[
-        high_density.regressions["window"] == "fine", "d_est"
-    ].iloc[0]
-    assert abs(low_est - high_est) < 0.05
+    geom = exp.geometry(name, 3)
+    fn = count_segments if name == "koch" else count_triangles
+    for eps in DYADIC:
+        assert fn(geom, eps, close_unit=False) == fn(geom, eps) + 1
+
+
+@pytest.mark.parametrize("name", ["koch", "sierpinski"])
+def test_translation_by_whole_boxes_is_invisible(name):
+    exp = FractalExperiment()
+    geom = exp.geometry(name, 3)
+    fn = count_segments if name == "koch" else count_triangles
+    for eps in DYADIC[:6]:
+        assert fn(geom, eps, offset=(eps, -2 * eps)) == fn(geom, eps, close_unit=False)
+
+
+@pytest.mark.parametrize("offset", [(0.0, 0.0), (0.37, 0.11)])
+def test_sierpinski_nesting_and_stabilisation(offset):
+    """Check nesting and count stabilisation from depth k - 2 at dyadic scale 2**(-k)."""
+    tri = {n: get_sierpinski_triangles(n) for n in range(1, 8)}
+    for k in range(1, 9):
+        eps = 2.0 ** -k
+        off = (offset[0] * eps, offset[1] * eps)
+        N = [count_triangles(tri[n], eps, offset=off) for n in range(1, 8)]
+        assert all(a >= b for a, b in zip(N, N[1:]))
+        assert len({N[n - 1] for n in range(1, 8) if n >= k - 2}) <= 1
+
+
+def test_vertices_are_on_or_well_away_from_grid_lines():
+    """Check that vertices avoid the tolerance gap around grid lines."""
+    for k in range(1, 11):
+        for pts in (get_koch_vertices(6), np.vstack(get_sierpinski_triangles(6))):
+            g = pts * 2.0 ** k
+            d = np.abs(g - np.round(g))
+            assert not np.any((d > 1e-10) & (d < 1e-6))
+
+
+def test_boundary_conventions():
+    eps = 0.25
+    assert count_segments(np.array([[0.1, eps], [0.9, eps]]), eps, return_boxes=True)[:, 1].tolist() == [1] * 4
+    # A triangle touching box (1, 1) only at its bottom-left corner (eps, eps) counts it ...
+    t_bl = [np.array([[eps, eps], [0.0, eps], [eps, 0.0]])]
+    assert [1, 1] in count_triangles(t_bl, eps, return_boxes=True).tolist()
+    # ... while touching box (0, 0) only at its top-right corner does not
+    t_tr = [np.array([[eps, eps], [2 * eps, eps], [eps, 2 * eps]])]
+    assert [0, 0] not in count_triangles(t_tr, eps, return_boxes=True).tolist()
