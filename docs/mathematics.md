@@ -288,7 +288,37 @@ The lower bound of Theorem 6.18 comes from separating whole witness triangles, a
 
 *Lower bound.* For a node $v$ of $\mathcal D$ let $X_v$ be the set of points whose addresses are infinite paths in $\mathcal D$ from $v$; every edge out of $v$ has the same first letter $a_v$. The script proposes, by a floating-point hull iteration, a triangle $Q_v$ whose corners are vertices $f_u(0)$ or $f_u(1)$ of $K$, and then verifies exactly that $f_{a_v}(Q_u)\subseteq Q_v$ for every edge $v\to u$ of $\mathcal D$. Hence $X_v\subseteq Q_v$. For every $v$ and $b\ne a_v$ it finds a normal $\nu$ with $\langle c,\nu\rangle\le0$ on $C_{r(v)}$ and $\max_{Q_v}\langle\cdot,\nu\rangle\le\min_{f_b(H)}\langle\cdot,\nu\rangle$; six of these inequalities are equalities. Since the cone is open, $\langle y,\nu\rangle<\max_{Q_v}\langle\cdot,\nu\rangle$ for $y\in x+C_{r(v)}$, $x\in Q_v$, so $x+C_{r(v)}$ misses $f_b(K)$. Applying this at every level of the address shows $X_v\subseteq\Gamma_{r(v)}$. The graph is deterministic in the letters, so distinct closed walks of length $N$ at $v$ give distinct words; they generate a sub-system of $\{f_w:|w|=N\}$ with the open set condition whose attractor lies in $X_v$. By Perron–Frobenius, $(A_{\mathcal D}^N)_{vv}^{1/N}\to1+\psi$ along multiples of the period, and Moran's theorem gives $\dim_HX_v\ge\ln(1+\psi)/\ln3$. $\square$
 
-The tangencies explain the slow growth of the lower bound in Theorem 6.18: each triangle-based separation fails by a margin that shrinks like $3^{-k}$ but never vanishes. The exact value $\ln(1+\psi)/\ln3$ exceeds the axis value $\ln2/\ln3$ by $0.137$. A floating-point scan of right-angled cones ([orientation scan](../results/extensions/e11_orientation_scan.csv), numerical only) gives upper bounds symmetric about the axis orientation (bisector $45^\circ$), largest for bisectors in $30^\circ+60^\circ\mathbb Z$ (the case of Theorem 6.19) and smallest at the axis orientation, where the window length needed for convergence grows; the exact value there is $\ln2/\ln3$ by Theorem 6.12.
+The tangencies explain the slow growth of the lower bound in Theorem 6.18: each triangle-based separation fails by a margin that shrinks like $3^{-k}$ but never vanishes. The exact value $\ln(1+\psi)/\ln3$ exceeds the axis value $\ln2/\ln3$ by $0.137$.
+
+### The orientation spectrum
+
+For $\theta\in\mathbb R$ let $C_\theta=C^{\theta-45}$ be the open right-angled cone with bisector at angle $\theta$, so $C^{15}=C_{60}$. Replacing $C$ by its rotation through $60^\circ$ permutes the sets $\Gamma_r$, and the reflection $x\mapsto1-\bar x$ maps $K$ to itself and $C_\theta$ to $C_{180-\theta}$. So $\theta\mapsto\dim_HA(C_\theta)$ has period $60^\circ$ and is symmetric about $\theta=30^\circ$, and $[30^\circ,60^\circ]$ is a fundamental domain.
+
+Cone avoidance is monotone: if $C\subseteq C'$ then $A(C')\subseteq A(C)$. For an interval $I=[\theta_1,\theta_2]$ put $C_I^-=\bigcap_{\theta\in I}C_\theta=C_{\theta_2}\cap C_{\theta_1}$ and $C_I^+=\bigcup_{\theta\in I}C_\theta$, both open cones. Then
+
+$$
+\dim_HA(C_I^+)\le\dim_HA(C_\theta)\le\dim_HA(C_I^-)\qquad(\theta\in I).
+$$
+
+**Theorem 6.20.** For $\theta$ in each interval below, $\dim_HA(C_\theta)=\dim_PA(C_\theta)=\ln\rho/\ln3$, where $\rho$ is the largest real root of the listed polynomial (the Perron root of the certifying component).
+
+| Bisector $\theta$ (degrees)      | Polynomial with root $\rho$                                |      $\rho$ | $\dim_HA(C_\theta)$ |
+|----------------------------------|------------------------------------------------------------|------------:|--------------------:|
+| $[30.00,30.42]$, $[59.59,60.00]$ | $\lambda^3-3\lambda^2+2\lambda-1$ (that is, $\rho=1+\psi$) | $2.3247180$ |          $0.767877$ |
+| $[34.12,39.03]$, $[50.88,55.72]$ | $\lambda^4-3\lambda^3+\lambda^2+\lambda+1$                 | $2.2887950$ |          $0.753701$ |
+| $[39.94,40.41]$, $[49.61,49.92]$ | $\lambda^6-3\lambda^5+\lambda^4+\lambda^3+\lambda^2+1$     | $2.2561072$ |          $0.740608$ |
+| $[41.24,43.01]$, $[47.02,48.68]$ | $\lambda^3-2\lambda^2-1$                                   | $2.2055694$ |          $0.719986$ |
+| $[43.78,44.23]$, $[45.63,46.08]$ | $\lambda^3-\lambda^2-2\lambda-1$                           | $2.1478990$ |          $0.695869$ |
+
+These intervals cover $15.7^\circ$ of the $30^\circ$ fundamental domain. On the rest the narrow graphs give the rigorous upper bounds of the [spectrum table](../results/extensions/e14_orientation_spectrum.csv), between $0.6959$ and $0.7690$.
+
+*Proof.* The [orientation script](../scripts/orientation_spectrum.py) works on sub-intervals $I$ of the listed ones, with cone edges of rational slope (endpoints rounded inwards; the rounding is far below the two decimals shown). For each $I$ it builds the upper graphs $G^-$ of $C_I^-$ and $G^+$ of $C_I^+$, with window length $L\in\{4,5\}$ and all removals verified exactly. It checks that the component $\mathcal D$ of $G^+$ with the largest Collatz–Wielandt bound is also a strongly connected component of $G^-$, and that every other component of $G^-$ has a rational Collatz–Wielandt upper bound below the lower Collatz–Wielandt bound of $\mathcal D$. As in Theorem 6.19, this gives $\dim A(C_I^-)\le\ln\rho(\mathcal D)/\ln3$.
+
+For the lower bound it runs the proof of Theorem 6.19 for $C_I^+$ and $\mathcal D$, with two changes. First, the corners of the invariant polygons $Q_v$ are points $f_u(z_\ell)$, where $z_\ell$ is the fixed point of a word map $f_\ell$. The floating-point hull iteration proposes $u$ and $\ell$; the corners are then computed exactly in $\mathbb Q(\sqrt3)$, and the inclusions $f_a(Q_w)\subseteq Q_v$ are verified exactly. Second, when no single normal separates $Q_v+C_I^+$ from $f_b(H)$, both sides are split, the first into the polygons $f_a(Q_w)$ along the edges of $\mathcal D$ and the second into $f_{bc}(H)$, up to two times. Each final pair is separated exactly, tangencies allowed. Hence $\dim_HA(C_I^+)\ge\ln\rho(\mathcal D)/\ln3$.
+
+Finally, a positive vector $x$ over $\mathbb Q[\lambda]/(p)$ with $A_{\mathcal D}x=\lambda x$ is found by exact elimination, for the listed polynomial $p$. Evaluation at a root of $p$ is a ring homomorphism. The script isolates a root of $p$ in a rational interval of width $10^{-30}$ inside the Collatz–Wielandt bracket and checks that $x$ is positive there. So that root is the Perron root of $\mathcal D$. $\square$
+
+The certified values decrease from $\ln(1+\psi)/\ln3$ at $\theta=30^\circ$ towards the axis orientation and are symmetric about $\theta=45^\circ$. That symmetry is not implied by the symmetries above: both halves of the fundamental domain were certified separately. The window method converges slowly in the uncertified ranges. At $\theta=32.9^\circ$, for example, the upper bound falls from $2.3247$ to $2.3083$ to $2.3012$ for $L=4,5,6$, and random points of the $L=6$ component still meet the cone. At the axis orientation itself the dimension is $\ln2/\ln3\approx0.631$ (Theorem 6.12), below every certified value. Whether $\theta\mapsto\dim_HA(C_\theta)$ is discontinuous at $45^\circ$ depends on the uncertified range $(44.23^\circ,45.63^\circ)$ and remains open.
 
 ## Crossover models
 

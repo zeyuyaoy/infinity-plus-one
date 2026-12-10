@@ -151,6 +151,18 @@ With exact hulls of the graph-directed sets in place of witness triangles, the t
 
 Floating-point upper bounds at $L=6$ for right-angled cones by bisector ([orientation scan](../results/extensions/e11_orientation_scan.csv), numerical only): $2.3247$ at $30^\circ$ and $60^\circ$, $2.2888$ for $34^\circ$–$39^\circ$ and $51^\circ$–$56^\circ$, $2.2056$ at $42^\circ$ and $48^\circ$, and $2.1151$ at $45^\circ$, where the exact value is $2$.
 
+Certified spectrum of right-angled cones $C_\theta$ by bisector $\theta$ (Theorem 6.20, [spectrum table](../results/extensions/e14_orientation_spectrum.csv)). Each value is $\ln\rho/\ln3$ for an algebraic Perron root $\rho$ and holds for every orientation in the interval:
+
+| Bisector $\theta$ (degrees)      |      $\rho$ | $\dim_HA(C_\theta)$ |
+|----------------------------------|------------:|--------------------:|
+| $[30.00,30.42]$, $[59.59,60.00]$ | $2.3247180$ |          $0.767877$ |
+| $[34.12,39.03]$, $[50.88,55.72]$ | $2.2887950$ |          $0.753701$ |
+| $[39.94,40.41]$, $[49.61,49.92]$ | $2.2561072$ |          $0.740608$ |
+| $[41.24,43.01]$, $[47.02,48.68]$ | $2.2055694$ |          $0.719986$ |
+| $[43.78,44.23]$, $[45.63,46.08]$ | $2.1478990$ |          $0.695869$ |
+
+These cover $15.7^\circ$ of the $30^\circ$ fundamental domain. On the uncertified ranges the upper bounds are $0.7537$–$0.7690$ on $(30.42,34.12)$ and $(55.72,59.59)$, $0.7537$ on $(39.03,39.94)$, $0.7274$–$0.7406$ on $(40.41,41.24)$ and $(48.68,49.61)$, $0.7200$ on $(43.01,43.78)$, $0.6959$ on $(44.23,45.63)$, $0.6999$–$0.7200$ on $(46.08,47.02)$ and $0.7436$–$0.7537$ on $(49.92,50.88)$. In those ranges windows of length 4 and 5 still admit points that meet the cone, and the bounds are not sharp.
+
 ## Certified prefactor oscillation
 
 Enclosures of $G$ from integer arithmetic ([depth 7](../results/extensions/e12_prefactor_certified_m7.csv), [depth 9](../results/extensions/e12_prefactor_certified_m9.csv)), Proposition 8.4:

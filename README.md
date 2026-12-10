@@ -31,10 +31,11 @@ python scripts/cone_spectrum.py --L-low 7 --N 160
 python scripts/cone_spectrum.py --scan
 python scripts/prefactor_certified.py --m 9
 python scripts/rotated_quadrant_exact.py
+python scripts/orientation_spectrum.py
 python -m pytest
 ~~~
 
-The first script writes to [results/](results/) and the others to [results/extensions/](results/extensions/). The prefactor script needs shapely, which the `dev` extra installs, and takes several minutes. The anchored-prefactor script reads its output and takes about half an hour. The cone-spectrum run takes about ten minutes and the certified prefactor at depth 9 a few minutes. Each accepts an alternative `--output` directory.
+The first script writes to [results/](results/) and the others to [results/extensions/](results/extensions/). The prefactor script needs shapely, which the `dev` extra installs, and takes several minutes. The anchored-prefactor script reads its output and takes about half an hour. The cone-spectrum run takes about ten minutes, the certified prefactor at depth 9 a few minutes, and the orientation spectrum about an hour on 12 cores. Each accepts an alternative `--output` directory.
 
 ## Study provenance
 
