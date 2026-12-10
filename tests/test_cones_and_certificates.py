@@ -120,7 +120,7 @@ def test_rotated_quadrant_exact_dimension():
     comps = rq.components(adj)
     assert sorted((len(us), len(inner)) for us, inner in comps) == [(16, 32), (34, 78)]
     us, inner = max(comps, key=lambda c: len(c[0]))
-    x = rq.certify_eigenvector(us, inner)
+    x, _ = rq.certify_eigenvector(us, inner)
     assert len(x) == 34
     small = min(comps, key=lambda c: len(c[0]))
     assert rq.cw_bound(*small) < Fraction(23, 10)
@@ -128,11 +128,24 @@ def test_rotated_quadrant_exact_dimension():
     assert rq.certify_separation(us, Q, g) > 0  # some separations are tangent
 
 
-def test_psi_field_arithmetic():
+def test_quotient_ring_arithmetic():
     rq = _load("rotated_quadrant_exact")
-    p = rq.Psi(0, 1)
-    assert (p * p * p - p - rq.Psi(1)).is_zero()
-    lam = rq.Psi(1, 1)
-    assert (lam * lam * lam - rq.Psi(3) * lam * lam + rq.Psi(2) * lam - rq.Psi(1)).is_zero()
-    q = rq.Psi(2, -1, 3)
-    assert (q * q.inverse() - rq.Psi(1)).is_zero()
+    p = (1, -3, 2, -1)  # 1 + psi
+    lam = rq.Alg(p, (0, 1))
+    one = rq.Alg(p, (1,))
+    assert (lam * lam * lam - rq.Alg(p, (3,)) * lam * lam + rq.Alg(p, (2,)) * lam - one).is_zero()
+    psi = lam - one
+    assert (psi * psi * psi - psi - one).is_zero()
+    q = rq.Alg(p, (2, -1, 3))
+    assert (q * q.inverse() - one).is_zero()
+    lo, hi = rq.root_interval(p, 2, 3)
+    assert hi - lo < Fraction(1, 10**29) and 2.3247179572 < lo < 2.3247179573
+
+
+def test_orientation_plateau_certificate():
+    """Theorem 6.20 on one plateau: every right-angled cone with bisector in [41.4, 42.5]
+    degrees has dim A(C) = ln(rho)/ln 3, rho the real root of x^3 - 2x^2 - 1."""
+    o = _load("orientation_spectrum")
+    res, upper = o.certify(o.slope(41.4 - 45), o.slope(42.5 - 45), 4)
+    assert res is not None and res["poly"] == "1 -2 0 -1"
+    assert abs(res["rho_lower"] - 2.2055694304) < 1e-9 and upper >= res["rho_lower"]
