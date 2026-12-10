@@ -16,6 +16,14 @@ nodes are (j, last L-1 letters) and whose edges are unpruned words. The
 spectral radius of that graph, bounded above by the Collatz-Wielandt ratio
 of a positive vector, bounds the growth of such points per level. The Cantor sets along contact lines grow by exactly 2 per level.
 
+A point lies on the boundary of a witness triangle iff its address is
+eventually in {1,4} (base) or eventually obeys the side rule (after 1 or 3
+comes 1 or 2; after 2 or 4 comes 3 or 4). mixed_cycle finds the shortest
+cycle through an edge that breaks both rules (Conjecture 6.10 test), and
+cycle_point_avoids checks whether its periodic points avoid any cone: a
+graph cycle has zero net rotation, so one vertex of K in q + C_j suffices
+to show that q does not avoid C_j (Proposition 6.12).
+
 Run python scripts/quadrant_avoidance.py (about a minute). Writes
 e10_quadrant_avoidance.csv and fig_e10_quadrant_avoidance.png.
 """
@@ -90,6 +98,68 @@ def spectral_radius(ok: np.ndarray, L: int) -> float:
     return lam_new, float((np.bincount(src, weights=z[dst], minlength=len(z)) / z).max())
 
 
+def _graph(ok: np.ndarray, L: int):
+    M = 4 ** (L - 1)
+    src, dst, word = [], [], []
+    for j in range(12):
+        idx = np.nonzero(ok[j])[0]
+        src.append(j * M + idx // 4)
+        dst.append(((j - 2 * S[idx // M]) % 12) * M + idx % M)
+        word.append(idx)
+    return map(np.concatenate, (src, dst, word))
+
+
+def mixed_cycle(ok: np.ndarray, L: int) -> tuple[int, str, int]:
+    """Shortest cycle through an edge whose first two letters break both
+    the base rule and the side rule. Returns (length, letters 1-4, cone)."""
+    M = 4 ** (L - 1)
+    src, dst, word = _graph(ok, L)
+    a, b = word // M, (word // 4 ** (L - 2)) % 4
+    side_ok = (np.isin(a, [0, 2]) & np.isin(b, [0, 1])) | (np.isin(a, [1, 3]) & np.isin(b, [2, 3]))
+    adj: dict[int, list[int]] = {}
+    for u, v in zip(src.tolist(), dst.tolist()):
+        adj.setdefault(u, []).append(v)
+    best = None
+    for e in np.nonzero(np.isin(a, [1, 2]) & ~side_ok)[0]:
+        prev, frontier = {int(dst[e]): None}, [int(dst[e])]  # BFS dst -> src
+        while frontier and int(src[e]) not in prev:
+            nxt = []
+            for u in frontier:
+                for v in adj.get(u, ()):
+                    if v not in prev:
+                        prev[v] = u
+                        nxt.append(v)
+            frontier = nxt
+        if int(src[e]) not in prev:
+            continue
+        path, v = [], int(src[e])
+        while v is not None:
+            path.append(v)
+            v = prev[v]
+        nodes = path[::-1][:-1]  # dst .. node before src
+        if best is None or len(nodes) < len(best[1]):
+            best = (e, nodes)
+    e, nodes = best
+    letters = [int(a[e])] + [(n % M) // 4 ** (L - 2) for n in nodes]
+    return len(letters), "".join(str(x + 1) for x in letters), int(src[e] // M)
+
+
+def cycle_point_avoids(letters: str, V: np.ndarray) -> bool:
+    """Whether some cyclic shift's fixed point q and some cone C_j have no
+    vertex of K in q + C_j (with the pruning margin)."""
+    w = [int(c) - 1 for c in letters]
+    for k in range(len(w)):
+        A, B = 1 + 0j, 0j
+        for x in reversed(w[k:] + w[:k]):
+            A, B = W ** S[x] / 3 * A, W ** S[x] / 3 * B + T[x]
+        d = V - B / (1 - A)
+        for j in range(12):
+            e1 = np.exp(1j * np.pi * j / 6)
+            if not (((d * np.conj(e1)).real > MARGIN) & ((d * np.conj(1j * e1)).real > MARGIN)).any():
+                return True
+    return False
+
+
 def fig(d: pd.DataFrame, out: Path) -> None:
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.axhline(2, color="#666666", ls="--", lw=1)
@@ -117,8 +187,11 @@ def main() -> None:
     for L in range(2, 9):
         ok = unpruned(L, V)
         lam, upper = spectral_radius(ok, L)
+        length, letters, cone = mixed_cycle(ok, L)
         rows.append({"L": L, "spectral_radius": lam, "spectral_radius_upper": upper,
                      "dimension_bound": np.log(upper) / np.log(3),
+                     "mixed_cycle_length": length, "mixed_cycle_word": letters, "mixed_cycle_cone": cone,
+                     "mixed_cycle_point_avoids": cycle_point_avoids(letters, V),
                      **{f"unpruned_C{j}": int(c) for j, c in enumerate(ok.sum(1))}})
         print(rows[-1], flush=True)
     d = pd.DataFrame(rows)

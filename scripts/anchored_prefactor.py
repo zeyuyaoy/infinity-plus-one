@@ -16,8 +16,11 @@ deviation and standard error of the log prefactor.
 Run python scripts/anchored_prefactor.py. It takes about half an hour, mostly
 for the certificates at i = 12, 14 and 15. Outputs:
 e9_anchored_prefactor.csv, e9_offset_families.csv and
-fig_e9_anchored_prefactor.png. With --figure-only it redraws the figure from
-the saved tables.
+fig_e9_anchored_prefactor.png. It also writes e9_base_shift.csv, which
+compares the shift of the y0 family from the random family with the share
+N(C)/N(K) of cells met by the middle-thirds Cantor set C = K on y = 0 (exact
+rational count). With --figure-only it redraws the figure and that table
+from the saved tables.
 """
 
 from __future__ import annotations
@@ -128,6 +131,44 @@ def fig(out: Path) -> None:
     plt.close(fig)
 
 
+def cantor_cells(i: int, cap: int = 40) -> int:
+    """Cells of the anchored grid of side 2^-i (unit-square closure) that
+    meet the middle-thirds Cantor set. A level-cap interval still crossing a
+    cell boundary b counts both cells: b is dyadic, so b is not an endpoint of
+    a removed interval and C has points on both sides of b if b is in C."""
+    n, cells = 2 ** i, set()
+
+    def rec(a: Fraction, length: Fraction, depth: int) -> None:
+        lo, hi = int(a * n), (a + length) * n
+        hi = n - 1 if hi == n else int(hi)
+        if lo == hi:
+            cells.add(lo)
+        elif depth == cap:
+            cells.update(range(lo, hi + 1))
+        else:
+            t = length / 3
+            rec(a, t, depth + 1)
+            rec(a + 2 * t, t, depth + 1)
+
+    rec(Fraction(0), Fraction(1), 0)
+    return len(cells)
+
+
+def base_shift(out: Path) -> pd.DataFrame:
+    a = pd.read_csv(out / "e9_anchored_prefactor.csv").set_index("i")
+    f = pd.read_csv(out / "e9_offset_families.csv")
+    m = f.pivot(index="i", columns="family", values="mean_log_prefactor")
+    se = f.pivot(index="i", columns="family", values="se")
+    rows = []
+    for i in m.index:
+        share = cantor_cells(i) / a.N_limit[i]
+        shift = m.y0[i] - m.random[i]
+        rows.append({"i": i, "N_cantor": cantor_cells(i), "N_limit": a.N_limit[i], "share": share,
+                     "y0_minus_random": shift, "se": float(np.hypot(se.y0[i], se.random[i])),
+                     "shift_over_share": shift / share})
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--output", type=Path, default=Path("results/extensions"))
@@ -137,11 +178,13 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     if args.figure_only:
         fig(out)
+        base_shift(out).to_csv(out / "e9_base_shift.csv", index=False, float_format="%.8g")
         return
     g = pd.read_csv(out / "e7_prefactor.csv")
     table(g).to_csv(out / "e9_anchored_prefactor.csv", index=False, float_format="%.8g")
     families().to_csv(out / "e9_offset_families.csv", index=False, float_format="%.8g")
     fig(out)
+    base_shift(out).to_csv(out / "e9_base_shift.csv", index=False, float_format="%.8g")
 
 
 if __name__ == "__main__":
