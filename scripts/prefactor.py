@@ -14,8 +14,9 @@ neighbourhoods of these two sets bracket every area and overlap, which gives
 lower and upper bounds for G(t). Areas are computed by shapely in double
 precision; rounding is far below the reported band widths.
 
-Run python scripts/prefactor.py to write results/extensions/e7_prefactor.csv
-and fig_e7_prefactor.png. Requires shapely (in the dev extras). It runs for
+Run python scripts/prefactor.py to write results/extensions/e7_prefactor.csv,
+e7_prefactor_checks.csv (depth-9 and half-period cross-checks at the two
+extreme phases) and fig_e7_prefactor.png. Requires shapely (in the dev extras). It runs for
 several minutes.
 """
 
@@ -51,17 +52,17 @@ def _square(eps: float, phi: float) -> np.ndarray:
     return c @ np.array([[np.cos(phi), np.sin(phi)], [-np.sin(phi), np.cos(phi)]])
 
 
-def _copy_unions(V: np.ndarray, eps: float, phi: float, outer: bool):
-    """Neighbourhoods of the four first-level copies, from inside or outside.
+def _copy_unions(V: np.ndarray, eps: float, phi: float, outer: bool, parts: int = 4):
+    """Neighbourhoods of the first-level copies (parts=4) or halves (parts=2).
 
     Inner: squares about the vertices of K_n, which lie on K.
     Outer: witness triangles of the K_n segments plus the square; K lies in
     the union of the triangles.
     """
     c = _square(eps, phi)
-    q = (len(V) - 1) // 4
+    q = (len(V) - 1) // parts
     out = []
-    for j in range(4):
+    for j in range(parts):
         P = V[j * q:(j + 1) * q + 1]
         if outer:
             d = P[1:] - P[:-1]
@@ -101,6 +102,45 @@ def g_bounds(depth: int = DEPTH, phases: int = PHASES) -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values("t").reset_index(drop=True)
 
 
+def _half_overlap(V: np.ndarray, eps: float, phi: float, outer: bool) -> float:
+    """Area where the neighbourhoods of the two halves g1(K), g2(K) overlap."""
+    a, b = _copy_unions(V, eps, phi, outer, parts=2)
+    return a.intersection(b).area
+
+
+def checks(phases=(3, 10)) -> pd.DataFrame:
+    """Cross-checks at the two extreme phases of e7_prefactor.csv.
+
+    prop81_depth9: the Proposition 8.1 bounds recomputed with K_9.
+    prop83_depth8: bounds from the half-period formula of Proposition 8.3,
+        G = eps^(D-2) Vbar(eps) - (4/3) e^(D-2) Pbar(e) - (1/3) eps^(D-2) Pbar(eps), e = eps/sqrt(3),
+        where Pbar is the mean overlap of the neighbourhoods of the two halves.
+    """
+    V8, V9 = get_koch_vertices(8), get_koch_vertices(9)
+    rows = []
+    for k in phases:
+        eps = EPS0 * 3.0 ** (-k / PHASES)
+        e = eps / np.sqrt(3)
+        t = (-np.log(eps)) % np.log(3)
+        lo9, hi9, lo3, hi3 = [], [], [], []
+        for phi in ORIENT:
+            vi, oi = _areas(V9, eps, phi, outer=False)
+            vo, oo = _areas(V9, eps, phi, outer=True)
+            lo9.append(vi - oo / 3)
+            hi9.append(vo - oi / 3)
+            vi8 = shapely.union_all(_copy_unions(V8, eps, phi, False)).area
+            vo8 = shapely.union_all(_copy_unions(V8, eps, phi, True)).area
+            w, we = eps ** (D - 2), e ** (D - 2)
+            lo3.append(w * vi8 - 4 / 3 * we * _half_overlap(V8, e, phi, True) - w / 3 * _half_overlap(V8, eps, phi, True))
+            hi3.append(w * vo8 - 4 / 3 * we * _half_overlap(V8, e, phi, False) - w / 3 * _half_overlap(V8, eps, phi, False))
+        w = eps ** (D - 2)
+        rows.append({"t": t, "epsilon": eps,
+                     "prop81_depth9_lower": w * np.mean(lo9), "prop81_depth9_upper": w * np.mean(hi9),
+                     "prop83_depth8_lower": np.mean(lo3), "prop83_depth8_upper": np.mean(hi3)})
+        print(rows[-1], flush=True)
+    return pd.DataFrame(rows)
+
+
 def fig(g: pd.DataFrame, limit_csv: Path, out: Path) -> None:
     fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4))
     a.fill_between(g.t, g.G_lower, g.G_upper, color="#257de0", alpha=0.5, lw=0, label="certified band")
@@ -133,6 +173,7 @@ def main() -> None:
     g = g_bounds()
     g.to_csv(out / "e7_prefactor.csv", index=False, float_format="%.8g")
     fig(g, out / "e6_koch_limit_counts.csv", out / "fig_e7_prefactor.png")
+    checks().to_csv(out / "e7_prefactor_checks.csv", index=False, float_format="%.8g")
     sep = g.G_lower.max() - g.G_upper.min()
     print(f"max lower - min upper = {sep:.5f} ({'G is not constant' if sep > 0 else 'inconclusive'})")
 
