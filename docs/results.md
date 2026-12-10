@@ -86,6 +86,18 @@ Certified anchored dyadic counts ([anchored-prefactor table](../results/extensio
 - For $8\le i\le12$ the anchored shift from the random mean equals the sum of the two alignment shifts to within $0.003$.
 - Anchored values for $i=13,14,15$: $0.1628$, $0.1572$, $0.1695$.
 
+Let $C=K\cap\{y=0\}$, the middle-thirds Cantor set. The [base-shift table](../results/extensions/e9_base_shift.csv) compares the $y=0$ shift $\Delta_y$ (line-$y=0$ mean minus random mean) with the share $N_\varepsilon(C)/N_\varepsilon(K)$ of anchored cells meeting $C$:
+
+| $i$ | $N_\varepsilon(C)$ | $N_\varepsilon(C)/N_\varepsilon(K)$ | $\Delta_y$ | standard error | $\Delta_y\big/\tfrac{N_\varepsilon(C)}{N_\varepsilon(K)}$ |
+|----:|---:|---:|---:|---:|---:|
+|   6 |  28 | 0.1400 | −0.0800 | 0.0088 | −0.57 |
+|   7 |  42 | 0.0781 | −0.0258 | 0.0059 | −0.33 |
+|   8 |  70 | 0.0558 | −0.0332 | 0.0037 | −0.60 |
+|   9 | 102 | 0.0320 | −0.0037 | 0.0038 | −0.12 |
+|  10 | 154 | 0.0208 | −0.0146 | 0.0026 | −0.70 |
+|  11 | 240 | 0.0134 | −0.0091 | 0.0017 | −0.68 |
+|  12 | 362 | 0.0085 | −0.0057 | 0.0013 | −0.68 |
+
 ## Grid-offset sensitivity
 
 Fine-window fits on the anchored grid and on 16 translated grids with relative phases $((u+\tfrac12)/4,(v+\tfrac12)/4)$ ([offset and scale fits](../results/extensions/e3_scales_and_offsets.csv), [limit fits](../results/extensions/e5_koch_limit_fits.csv)). The mean-count fit averages counts over phases before taking logarithms. Translated grids use the infinite half-open convention.
@@ -118,6 +130,9 @@ Collatz–Wielandt bounds on the spectral radius of the sliding-window graph of 
 |-----|---:|---:|---:|---:|---:|---:|---:|
 | bound | 2.697 | 2.361 | 2.239 | 2.164 | 2.115 | 2.082 | 2.058 |
 | $\ln(\text{bound})/\ln3$ | 0.903 | 0.782 | 0.734 | 0.703 | 0.682 | 0.667 | 0.657 |
+| shortest cycle through an edge breaking both rules | 3 | 5 | 6 | 7 | 8 | 9 | 10 |
+
+The cycles are $3\,4\,2$ and $3\,3\,2\,2\,4^{L-2}$ (Lemma 6.12). Their periodic points have a vertex of $K_9$ in every cone $C_j$, so by Proposition 6.13 none lies in $A$.
 
 ## Scale-window selection
 

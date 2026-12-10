@@ -194,6 +194,25 @@ By the remark and Proposition 6.9, Conjecture 6.10 implies the conclusion of Pro
 
 For $L=2,\ldots,8$ the [spectral-radius table](../results/extensions/e10_quadrant_avoidance.csv) gives bounds $2.697$, $2.361$, $2.239$, $2.164$, $2.115$, $2.082$ and $2.058$. The Cantor sets on one-sided contact lines have growth rate $2$.
 
+Write addresses with letters $1,2,3,4$ for $f_1,\ldots,f_4$. Call a sequence of letters *base* if it lies in $\{1,4\}^{\mathbb N}$, and *side* if every letter $1$ or $3$ is followed by $1$ or $2$ and every letter $2$ or $4$ is followed by $3$ or $4$.
+
+**Lemma 6.12 (boundary addresses).** Let $p\in K$ not be a lattice vertex, with address $a_1a_2\cdots$. Then $p$ lies on the boundary of the witness triangle of its level-$m$ copy if and only if $a_{m+1}a_{m+2}\cdots$ is base or side.
+
+*Proof.* By self-similarity take $m=0$. The copies $f_2(K)$ and $f_3(K)$ meet the base $[0,1]$ only at $\tfrac13$ and $\tfrac23$, and $f_1$, $f_4$ map the base into the base, so the non-vertex points of $K$ on the base are those with base addresses. The left edge from $0$ to $J$ contains the left edge of the witness triangle of $f_1(K)$ and the image under $f_2$ of the right edge from $J$ to $1$; $f_3(K)$ and $f_4(K)$ meet it only at $J$. Symmetrically, the right edge contains $f_3$ of the left edge and $f_4$ of the right edge. Hence a point on the left edge has first letter $1$ (and stays on a left edge) or $2$ (and moves to a right edge), and a point on the right edge has first letter $3$ (left edge next) or $4$ (right edge next). Non-vertex points have unique addresses, and the edges are closed, which gives both directions. $\square$
+
+By Lemma 6.12, Conjecture 6.10 is equivalent to: no point of $A$ other than a lattice vertex has an address containing infinitely many letters $2$ or $3$ and infinitely many consecutive pairs breaking the side rule. An edge of the window graph of Proposition 6.11 breaks the base rule if its first letter is $2$ or $3$, and the side rule if its first two letters break it. The equivalent statement follows if no strongly connected component contains both kinds of edge. For each $L=2,\ldots,8$ some cycle contains an edge breaking both rules. The shortest is $3\,4\,2$ for $L=2$ and $3\,3\,2\,2\,4^{L-2}$ for $3\le L\le8$, in the cone $C_0$ ([spectral-radius table](../results/extensions/e10_quadrant_avoidance.csv)). These words approach the address $3\,3\,2\,2\,4^\infty$ of the lattice vertex $f_3f_3f_2f_2(1)$.
+
+**Proposition 6.13 (periodic points).** Let $w$ be a word containing a letter $2$ or $3$, let $q$ be the fixed point of $f_w$, and let $\theta$ be the rotation angle of $f_w$. Let $C$ be an open cone of angle $\pi/2$.
+
+1. If $\theta\equiv\pm\pi/3\pmod{2\pi}$, then $K$ meets $q+C$ arbitrarily close to $q$.
+2. If $\theta\equiv0\pmod{2\pi}$, then $K$ meets $q+C$ arbitrarily close to $q$ if and only if $K\cap(q+C)\ne\emptyset$.
+
+For any word $u$, the same holds at $f_u(q)$ for every axis-parallel quadrant.
+
+*Proof.* Put $g=f_w$, so $g(K)\subseteq K$ and $g(z)-q=3^{-|w|}e^{\mathrm i\theta}(z-q)$. In case 2, a point $z\in K\cap(q+C)$ gives $g^k(z)\in K\cap(q+C)$ with $g^k(z)\to q$. In case 1, take $z\in K\setminus\{q\}$. Any six consecutive $k$ give directions $e^{\mathrm ik\theta}(z-q)$ spaced $\pi/3$ apart, and an open cone of angle $\pi/2$ contains one of them, so infinitely many $g^k(z)$ lie in $q+C$. The address $uw^\infty$ is not eventually $1^\infty$ or $4^\infty$, so it is the unique address of $f_u(q)$, and $K$ coincides with $f_u(K)$ near $f_u(q)$. The map $f_u$ carries the cones $C_j$ at $q$ to the cones at $f_u(q)$, including the four axis-parallel quadrants. $\square$
+
+Every cycle of the window graph has rotation $0$. For each cycle listed above, each cyclic shift of its word and each of the twelve cones $C_j$, a vertex of $K_9$ lies in $q+C_j$ with margin $10^{-9}$. By Proposition 6.13, none of these periodic points, or their images $f_u(q)$, lies in $A$.
+
 ## Crossover models
 
 The following identities hold for counts averaged over the grid origin. Applied to a fixed grid they are approximations, and sums over components ignore shared cells.
