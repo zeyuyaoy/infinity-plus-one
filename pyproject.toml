@@ -12,7 +12,7 @@ authors = [{ name = "Zeyu Yao", email = "26zeyuyaoy@sais.edu.sg" }]
 dependencies = ["matplotlib", "numpy", "pandas"]
 
 [project.optional-dependencies]
-dev = ["black", "isort", "flake8", "pytest", "pre-commit"]
+dev = ["black", "isort", "flake8", "pytest", "pre-commit", "shapely"]
 notebooks = ["jupyter", "ipywidgets", "ipykernel"]
 docs = ["mkdocs", "mkdocs-material", "mkdocstrings[python]"]
 
