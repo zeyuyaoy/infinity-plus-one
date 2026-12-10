@@ -252,7 +252,7 @@ def test_exact_sierpinski_counter_matches_triangle_counter(n):
 
 def test_quadrant_avoidance_bound_contains_base_cantor_set():
     """The base Cantor set avoids lower quadrants, so its paths are never pruned
-    and the spectral-radius bound cannot drop below 2 (Proposition 6.11)."""
+    and the spectral-radius bound cannot drop below 2 (Proposition 6.14)."""
     import importlib.util
     from pathlib import Path
 
@@ -311,3 +311,22 @@ def test_cantor_cells_matches_endpoint_count():
     for i in range(1, 9):
         n = 2 ** i
         assert ap.cantor_cells(i) == len({min(int(p * n), n - 1) for p in pts})
+
+
+def test_level_one_table_undominated_pairs_and_float_check():
+    """Lemma 6.11: the exact table, and each listed vertex rechecked in floats."""
+    qa = _load_script("quadrant_avoidance")
+    t = qa.level_one_table()
+    free = {(r.cone, r.letter) for r in t.itertuples() if r.dominating_vertex == "none"}
+    assert free == {(j, a) for j in (0, 1) for a in (3, 4)} | {(j, a) for j in (2, 3) for a in (1, 2)} \
+        | {(j, a) for j in (7, 8) for a in (1, 4)}
+    pts = {"0": 0, "1/3": 1 / 3, "J": 0.5 + 1j * np.sqrt(3) / 6, "2/3": 2 / 3, "1": 1}
+    for r in t.itertuples():
+        if r.dominating_vertex == "none":
+            continue
+        a = r.letter - 1
+        tri = [qa.W ** qa.S[a] * z / 3 + qa.T[a] for z in (0, 1, pts["J"])]
+        z = pts[r.dominating_vertex]
+        for k in (r.cone, r.cone + 3):
+            e = np.exp(1j * np.pi * k / 6)
+            assert min(((z - t_) * np.conj(e)).real for t_ in tri) > -1e-12
