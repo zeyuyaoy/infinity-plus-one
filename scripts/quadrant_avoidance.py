@@ -1,6 +1,6 @@
 """Where can the Koch curve avoid an open quadrant? (E10)
 
-Supporting computation for the corner discussion after Proposition 6.8 in
+Supporting computation for Lemma 6.11, Theorem 6.12 and Proposition 6.14 in
 docs/mathematics.md. In the frame of a copy of K, an axis-parallel quadrant
 becomes one of 12 open right-angled cones C_j with bisector 45 + 30j degrees.
 A point p at which K avoids such a cone near p has, at every level m, a
@@ -17,15 +17,13 @@ spectral radius of that graph, bounded above by the Collatz-Wielandt ratio
 of a positive vector, bounds the growth of such points per level. The Cantor sets along contact lines grow by exactly 2 per level.
 
 A point lies on the boundary of a witness triangle iff its address is
-eventually in {1,4} (base) or eventually obeys the side rule (after 1 or 3
-comes 1 or 2; after 2 or 4 comes 3 or 4). mixed_cycle finds the shortest
-cycle through an edge that breaks both rules (Conjecture 6.10 test), and
-cycle_point_avoids checks whether its periodic points avoid any cone: a
-graph cycle has zero net rotation, so one vertex of K in q + C_j suffices
-to show that q does not avoid C_j (Proposition 6.12).
+eventually in {1,4} (base) or eventually obeys the side rule (Lemma 6.10).
+mixed_cycle finds the shortest window-graph cycle through an edge that breaks
+both rules, and cycle_point_avoids checks its periodic points.
 
-Run python scripts/quadrant_avoidance.py (about a minute). Writes
-e10_quadrant_avoidance.csv and fig_e10_quadrant_avoidance.png.
+level_one_table is the exact check behind Lemma 6.11 and Theorem 6.12: for
+each cone C_j and letter a, a vertex of K_1 that weakly dominates the witness
+triangle of f_a(K), in integer arithmetic. It writes e10_level_one.csv.
 """
 
 from __future__ import annotations
@@ -160,6 +158,34 @@ def cycle_point_avoids(letters: str, V: np.ndarray) -> bool:
     return False
 
 
+# Exact check for Lemma 6.11. Points are Eisenstein integers (p + q w) / 9
+# with w = exp(i pi/3); for a direction 30k degrees, <z, e> is a positive
+# multiple of the integer form F_k(2p + q, q) below, so signs are exact.
+FORMS = [(1, 0), (1, 1), (1, 3), (0, 1), (-1, 3), (-1, 1),
+         (-1, 0), (-1, -1), (-1, -3), (0, -1), (1, -3), (1, -1)]
+K1 = {"0": (0, 0), "1/3": (3, 0), "J": (3, 3), "2/3": (6, 0), "1": (9, 0)}  # K_1 vertices, level 2
+CHILD = [((0, 0), (3, 0), (1, 1)), ((3, 0), (3, 3), (2, 2)),   # witness triangles of f_1..f_4(K)
+         ((3, 3), (6, 0), (5, 2)), ((6, 0), (9, 0), (7, 1))]
+
+
+def _form(k: int, z: tuple[int, int]) -> int:
+    a, b = FORMS[k % 12]
+    return a * (2 * z[0] + z[1]) + b * z[1]
+
+
+def level_one_table() -> pd.DataFrame:
+    """For each cone C_j and letter a, a vertex z of K_1 with <z - t, e> >= 0
+    on both edge normals of C_j for every vertex t of the triangle of f_a(K),
+    or none. Such z lies in p + C_j for every interior point p of that triangle."""
+    rows = []
+    for j in range(12):
+        for a, tri in enumerate(CHILD):
+            dom = [name for name, z in K1.items()
+                   if all(_form(k, z) >= max(_form(k, t) for t in tri) for k in (j, j + 3))]
+            rows.append({"cone": j, "letter": a + 1, "dominating_vertex": dom[0] if dom else "none"})
+    return pd.DataFrame(rows)
+
+
 def fig(d: pd.DataFrame, out: Path) -> None:
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.axhline(2, color="#666666", ls="--", lw=1)
@@ -196,6 +222,7 @@ def main() -> None:
         print(rows[-1], flush=True)
     d = pd.DataFrame(rows)
     d.to_csv(out / "e10_quadrant_avoidance.csv", index=False, float_format="%.8g")
+    level_one_table().to_csv(out / "e10_level_one.csv", index=False)
     fig(d, out)
 
 
