@@ -93,77 +93,124 @@ def components(adj):
     return out
 
 
-# ---- the field Q(psi), psi^3 = psi + 1 ---------------------------------------------
-class Psi:
-    """a + b psi + c psi^2 with rational a, b, c."""
+# ---- exact arithmetic in Q[x]/(p) ------------------------------------------------------
+LAMBDA_PSI = (1, -3, 2, -1)  # 1 + psi is the real root of x^3 - 3x^2 + 2x - 1
 
-    __slots__ = ("c",)
-    LO, HI = Fraction(13247179572, 10**10), Fraction(13247179573, 10**10)  # psi in (LO, HI)
 
-    def __init__(self, a=0, b=0, c=0):
-        self.c = (Fraction(a), Fraction(b), Fraction(c))
+class Alg:
+    """Element of Q[x]/(p) for a monic integer polynomial p (coefficients highest first).
+
+    Evaluation x -> lambda is a ring map for every root lambda of p, so an identity
+    proved here holds at the root isolated by `root_interval`, whether or not p is
+    irreducible.
+    """
+
+    __slots__ = ("c", "p")
+
+    def __init__(self, p, coeffs=()):
+        self.p = p
+        d = len(p) - 1
+        c = [Fraction(v) for v in coeffs] + [Fraction(0)] * (d - len(coeffs))
+        self.c = tuple(c[:d])  # lowest degree first
+
+    def _new(self, c):
+        return Alg(self.p, c)
 
     def __add__(self, o):
-        return Psi(*(x + y for x, y in zip(self.c, o.c)))
+        return self._new([x + y for x, y in zip(self.c, o.c)])
 
     def __sub__(self, o):
-        return Psi(*(x - y for x, y in zip(self.c, o.c)))
+        return self._new([x - y for x, y in zip(self.c, o.c)])
 
     def __mul__(self, o):
-        a = self.c
-        b = o.c
-        p = [Fraction(0)] * 5
-        for i in range(3):
-            for j in range(3):
-                p[i + j] += a[i] * b[j]
-        # psi^3 = psi + 1, psi^4 = psi^2 + psi
-        return Psi(p[0] + p[3], p[1] + p[3] + p[4], p[2] + p[4])
+        d = len(self.c)
+        prod = [Fraction(0)] * (2 * d - 1)
+        for i, x in enumerate(self.c):
+            if x:
+                for j, y in enumerate(o.c):
+                    if y:
+                        prod[i + j] += x * y
+        low = [Fraction(-v) for v in reversed(self.p[1:])]  # x^d = sum low[k] x^k
+        for k in range(2 * d - 2, d - 1, -1):
+            t = prod[k]
+            if t:
+                prod[k] = Fraction(0)
+                for j in range(d):
+                    prod[k - d + j] += t * low[j]
+        return self._new(prod[:d])
 
     def is_zero(self):
-        return all(x == 0 for x in self.c)
+        return not any(self.c)
 
     def inverse(self):
-        # solve self * (x, y, z) = 1: linear system from the multiplication matrix
-        a, b, c = self.c
-        cols = [(self * Psi(*e)).c for e in ((1, 0, 0), (0, 1, 0), (0, 0, 1))]
-        M = [[cols[j][i] for j in range(3)] + [Fraction(int(i == 0))] for i in range(3)]
-        for k in range(3):
-            piv = next(i for i in range(k, 3) if M[i][k] != 0)
+        d = len(self.c)
+        basis = [self._new([int(i == j) for j in range(d)]) for i in range(d)]
+        cols = [(self * e).c for e in basis]
+        M = [[cols[j][i] for j in range(d)] + [Fraction(int(i == 0))] for i in range(d)]
+        for k in range(d):
+            piv = next(i for i in range(k, d) if M[i][k] != 0)  # StopIteration: zero divisor
             M[k], M[piv] = M[piv], M[k]
             M[k] = [x / M[k][k] for x in M[k]]
-            for i in range(3):
+            for i in range(d):
                 if i != k and M[i][k] != 0:
                     M[i] = [x - M[i][k] * y for x, y in zip(M[i], M[k])]
-        return Psi(*(M[i][3] for i in range(3)))
+        return self._new([M[i][d] for i in range(d)])
 
-    def bounds(self):
-        """Rational interval containing the value (psi in (LO, HI), psi^2 likewise)."""
-        lo = hi = self.c[0]
-        for k, coef in ((1, self.c[1]), (2, self.c[2])):
-            plo, phi = self.LO ** k, self.HI ** k
-            lo += min(coef * plo, coef * phi)
-            hi += max(coef * plo, coef * phi)
-        return lo, hi
+    def bounds(self, lo, hi):
+        """Rational interval for the value at any lambda in [lo, hi], 0 < lo."""
+        vlo = vhi = Fraction(0)
+        for k, coef in enumerate(self.c):
+            a, b = coef * lo ** k, coef * hi ** k
+            vlo += min(a, b)
+            vhi += max(a, b)
+        return vlo, vhi
 
 
-def certify_eigenvector(us, inner):
-    """Positive x in Q(psi)^n with A x = (1 + psi) x on the component."""
+def poly_value(p, t):
+    v = Fraction(0)
+    for c in p:
+        v = v * t + c
+    return v
+
+
+def root_interval(p, lo, hi, width=Fraction(1, 10**30)):
+    """Shrink [lo, hi], on which p changes sign, to a rational interval of given width."""
+    lo, hi = Fraction(lo), Fraction(hi)
+    slo = poly_value(p, lo)
+    assert slo * poly_value(p, hi) < 0
+    while hi - lo > width:
+        mid = (lo + hi) / 2
+        if poly_value(p, mid) * slo > 0:
+            lo = mid
+        else:
+            hi = mid
+    return lo, hi
+
+
+def certify_eigenvector(us, inner, p=LAMBDA_PSI, bracket=None):
+    """Positive x over Q[x]/(p) with A x = x * x on the component, at the root of p in bracket.
+
+    Then that root is the Perron root of the component. Returns (x, root interval).
+    """
+    if bracket is None:
+        bracket = (Fraction(2), Fraction(3))
+    lo, hi = root_interval(p, *bracket)
     n = len(us)
     ix = {u: k for k, u in enumerate(us)}
-    lam = Psi(1, 1)
-    M = [[Psi() for _ in range(n)] for _ in range(n)]
+    zero, one = Alg(p), Alg(p, (1,))
+    lam = Alg(p, (0, 1))
+    M = [[zero] * n for _ in range(n)]
     for u, v in inner:
-        M[ix[u]][ix[v]] = M[ix[u]][ix[v]] + Psi(1)
+        M[ix[u]][ix[v]] = M[ix[u]][ix[v]] + one
     for k in range(n):
         M[k][k] = M[k][k] - lam
-    # null vector with x_0 = 1: eliminate on the remaining unknowns
     piv_cols, R = [], [row[:] for row in M]
     row = 0
     for col in range(n):
-        p = next((i for i in range(row, n) if not R[i][col].is_zero()), None)
-        if p is None:
+        q = next((i for i in range(row, n) if not R[i][col].is_zero()), None)
+        if q is None:
             continue
-        R[row], R[p] = R[p], R[row]
+        R[row], R[q] = R[q], R[row]
         inv = R[row][col].inverse()
         R[row] = [x * inv for x in R[row]]
         for i in range(n):
@@ -174,18 +221,18 @@ def certify_eigenvector(us, inner):
         row += 1
     free = [c for c in range(n) if c not in piv_cols]
     assert len(free) == 1, "eigenspace is not one-dimensional"
-    x = [Psi() for _ in range(n)]
-    x[free[0]] = Psi(1)
+    x = [zero] * n
+    x[free[0]] = one
     for r_, c in enumerate(piv_cols):
-        x[c] = Psi() - R[r_][free[0]]
-    # check A x = lam x exactly and positivity
+        x[c] = zero - R[r_][free[0]]
     for k in range(n):
-        acc = Psi()
+        acc = zero
         for j in range(n):
-            acc = acc + M[k][j] * x[j]
+            if not M[k][j].is_zero():
+                acc = acc + M[k][j] * x[j]
         assert acc.is_zero()
-    assert all(v.bounds()[0] > 0 for v in x)
-    return x
+    assert all(v.bounds(lo, hi)[0] > 0 for v in x)
+    return x, (lo, hi)
 
 
 def cw_bound(us, inner):
@@ -203,7 +250,7 @@ def _f(a, z):
     return W ** cs.S[a] * z / 3 + T[a]
 
 
-def propose_triangles(us, adj, iters=80):
+def propose_triangles(us, adj, iters=120):
     """Float hull iteration with provenance; returns corner words per node."""
     D = set(us)
     H = [0j, 1 + 0j, 0.5 + 1j * math.sqrt(3) / 6]
@@ -235,8 +282,10 @@ def propose_triangles(us, adj, iters=80):
     for u in us:
         corners = []
         for z, wd in P[u]:
-            # the word ends in a periodic tail; its limit is f_prefix(fixed point of f_loop)
-            per = next(p for p in range(1, 9) if all(wd[i] == wd[i - p] for i in range(len(wd) - 48, len(wd))))
+            # wd = prefix + loop^j + a transient left by the starting triangle H; the limit
+            # corner is f_prefix(fixed point of f_loop). Drop the transient (last 30 letters).
+            wd = wd[:-30]
+            per = next(p for p in range(1, 13) if all(wd[i] == wd[i - p] for i in range(len(wd) - 48, len(wd))))
             k = len(wd) - 48
             while k > per - 1 and wd[k - 1] == wd[k - 1 + per]:
                 k -= 1
@@ -288,29 +337,62 @@ def certify_triangles(us, adj, corners):
     return Q
 
 
-def certify_separation(us, Q, g):
+def _separate(P, T, e1, e2):
+    """0 if a normal in the polar cone weakly separates P + C from T, 1 if only with
+    equality (tangent), None if no candidate normal works."""
+    cands = cs.normals(e1, e2)
+    for poly in (P, T):
+        for i in range(len(poly)):
+            d = cs.sub(poly[(i + 1) % len(poly)], poly[i])
+            cands += [(d[1], Q3(0) - d[0]), (Q3(0) - d[1], d[0])]
+    best = None
+    for n in cands:
+        if cs.dot(e1, n).sign() > 0 or cs.dot(e2, n).sign() > 0:
+            continue
+        gaps = [(cs.dot(y, n) - cs.dot(t, n)).sign() for t in P for y in T]
+        if all(x >= 0 for x in gaps):
+            if all(x > 0 for x in gaps):
+                return 0
+            best = 1
+    return best
+
+
+def _map_word(word, pts):
+    for a in reversed(word):
+        pts = [cs.fmap(a, p) for p in pts]
+    return pts
+
+
+def certify_separation(us, Q, g, adj=None, depth=0):
+    """For each node v and sibling b != a_v, show x + C_r misses f_b(K) for x in X_v.
+
+    A single normal is tried first; failing that, both sides are split (X side into
+    f_a(X_w) along the graph, sibling side into f_bc(H)) up to `depth` times.
+    Returns the number of (v, b) pairs that needed a tangent separation.
+    """
+    D = set(us)
+
+    def rec(xw, node, sw, d, e1, e2):
+        st = _separate(_map_word(xw, Q[node]), cs.word_hull(sw), e1, e2)
+        if st is not None:
+            return st
+        assert d > 0 and adj is not None
+        tight = 0
+        for w, a in adj[node]:
+            if w in D:
+                for c in range(4):
+                    tight |= rec(xw + (a,), w, sw + (c,), d - 1, e1, e2)
+        return tight
+
     tight = 0
     for u in us:
-        r, a = u[0], u[1][0]
-        e1, e2 = g.edges[r]
+        e1, e2 = g.edges[u[0]]
         for b in range(4):
-            if b == a:
-                continue
-            sib = g.sib[b]
-            cands = cs.normals(e1, e2)
-            for poly in (Q[u], sib):
-                for i in range(len(poly)):
-                    d = cs.sub(poly[(i + 1) % len(poly)], poly[i])
-                    cands += [(d[1], Q3(0) - d[0]), (Q3(0) - d[1], d[0])]
-            cands = [n for n in cands if cs.dot(e1, n).sign() <= 0 and cs.dot(e2, n).sign() <= 0]
-            ok = False
-            for n in cands:
-                gaps = [(cs.dot(y, n) - cs.dot(t, n)).sign() for t in Q[u] for y in sib]
-                if all(x >= 0 for x in gaps):
-                    ok = True
-                    tight += any(x == 0 for x in gaps)
-                    break
-            assert ok, (u, b)
+            if b != u[1][0]:
+                try:
+                    tight += rec((), u, (b,), depth, e1, e2)
+                except AssertionError:
+                    raise AssertionError((u, b)) from None
     return tight
 
 
@@ -326,9 +408,9 @@ def main():
         if rho > 2.3:
             dominant = (us, inner)
         else:
-            assert rho < 1 + Fraction(Psi.LO)
+            assert rho < Fraction(23, 10)  # below 1 + psi > 2.32
     us, inner = dominant
-    x = certify_eigenvector(us, inner)
+    x, _ = certify_eigenvector(us, inner)
     corners = propose_triangles(us, adj)
     Q = certify_triangles(us, adj, corners)
     tight = certify_separation(us, Q, g)
