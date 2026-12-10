@@ -1,0 +1,4 @@
+components (nodes, edges, CW bound): [(16, 32, 2.0), (34, 78, 2.324717958139305)]
+dominant component: positive eigenvector for 1 + psi verified in Q(psi)
+invariant triangles verified for 34 nodes; 6 separations are tangent
+dim = ln(1+psi)/ln 3 = 0.767876649178586
