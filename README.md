@@ -9,7 +9,7 @@ Box counts of the Koch polylines $K_n$ and filled Sierpiński approximants $S_n$
 - Counts stabilise at finite depth: $N_\varepsilon(S_n)=N_\varepsilon(S)$ on the fine window for $n\ge8$, and $N_\varepsilon(K_n)=N_\varepsilon(K)$ for $n\ge10$ (certified). The limit errors are $+0.004$ for $S$ and $+0.037$ for $K$.
 - Averaged over grid offsets, $N_\varepsilon(K)\varepsilon^D$ approaches a non-constant function of $\ln\varepsilon$ with period $\tfrac12\ln3$ and relative amplitude about $0.13\%$, so it has no limit.
 - On the single anchored grid, whether $\ln(N_{2^{-i}}(K)2^{-iD})-\ln G(i\ln2)\to0$ is open; for $9\le i\le15$ the difference lies in $[-0.0132,0.0243]$.
-- Stabilisation of $N_{2^{-i}}(K_n)$ is proved for every $i$ under a corner hypothesis, for almost every grid offset without it, and certified for $i\le15$. The points where $K$ avoids an open quadrant have Hausdorff dimension between $0.630$ and $0.6571$.
+- $N_{2^{-i}}(K_n)=N_{2^{-i}}(K)$ for all large $n$ at every anchored dyadic scale (proof via an exact level-one table), and certified depths for $i\le15$. The points where $K$ avoids an open quadrant have Hausdorff dimension $\ln2/\ln3$.
 - Point sampling missed up to $6.5\%$ of occupied Koch boxes and $15.9\%$ of occupied Sierpiński boxes at $\varepsilon\le2^{-5}$.
 - The minimum-slope-range window rule had a larger error than the fixed fine window in 10 of 22 cases on four fractals and a smaller one in 5.
 

@@ -116,15 +116,17 @@ Errors: $K_6$ translated fits $-0.056$ to $-0.022$; $K$ anchored $+0.037$, mean-
 Earliest depth $n_0$ with $N_\varepsilon(E_n)=N_\varepsilon(E)$ for all $n\ge n_0$ ([stabilisation table](../results/extensions/e2_stabilisation.csv)):
 
 - Sierpiński, $\varepsilon=2^{-i}$, $i=3,\ldots,10$: $n_0=i-2$ ($\xi=1/4$).
-- Koch, $i=1,\ldots,10$: $n_0=1,1,2,3,5,5,7,7,8,10$; $\xi$ at $n_0$ up to $57.7$. $N_{2^{-10}}(K_9)=7398$ and $N_{2^{-10}}(K)=7402$.
+- Koch, $i=1,\ldots,10$ (finite $n_0$ for every $i$ by Corollary 6.13): $n_0=1,1,2,3,5,5,7,7,8,10$; $\xi$ at $n_0$ up to $57.7$. $N_{2^{-10}}(K_9)=7398$ and $N_{2^{-10}}(K)=7402$.
 
 Certified anchored dyadic limit counts: $102{,}062$ at $i=13$ ([limit counts](../results/extensions/e6_koch_limit_counts.csv)); $243{,}386$ at $i=14$ and $590{,}848$ at $i=15$ ([anchored-prefactor table](../results/extensions/e9_anchored_prefactor.csv)).
 
 ## Quadrant avoidance
 
-![Upper bounds on the growth rate of points where K avoids an open quadrant, by window length.](../results/extensions/fig_e10_quadrant_avoidance.png)
+![Sliding-window upper bounds on the growth rate of points where K avoids an open quadrant, by window length.](../results/extensions/fig_e10_quadrant_avoidance.png)
 
-Collatz–Wielandt bounds on the spectral radius of the sliding-window graph of Proposition 6.11 ([table](../results/extensions/e10_quadrant_avoidance.csv)):
+Undominated pairs (cone $C_j$, letter) in the [level-one table](../results/extensions/e10_level_one.csv) of Lemma 6.11: $j\in\{0,1\}$ with letters $3,4$; $j\in\{2,3\}$ with letters $1,2$; $j\in\{7,8\}$ with letters $1,4$. Every other pair is dominated by a vertex of $K_1$. Consequences: Theorem 6.12, Corollary 6.13 (stabilisation at every anchored dyadic scale) and $\dim_HA=\ln2/\ln3$ (Proposition 6.14).
+
+Collatz–Wielandt bounds on the spectral radius of the sliding-window graph with margin $10^{-9}$ ([table](../results/extensions/e10_quadrant_avoidance.csv)):
 
 | $L$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |-----|---:|---:|---:|---:|---:|---:|---:|
@@ -132,7 +134,7 @@ Collatz–Wielandt bounds on the spectral radius of the sliding-window graph of 
 | $\ln(\text{bound})/\ln3$ | 0.903 | 0.782 | 0.734 | 0.703 | 0.682 | 0.667 | 0.657 |
 | shortest cycle through an edge breaking both rules | 3 | 5 | 6 | 7 | 8 | 9 | 10 |
 
-The cycles are $3\,4\,2$ and $3\,3\,2\,2\,4^{L-2}$ (Lemma 6.12). Their periodic points have a vertex of $K_9$ in every cone $C_j$, so by Proposition 6.13 none lies in $A$.
+The cycles are $3\,4\,2$ and $3\,3\,2\,2\,4^{L-2}$, with rules as in Lemma 6.10.
 
 ## Scale-window selection
 
