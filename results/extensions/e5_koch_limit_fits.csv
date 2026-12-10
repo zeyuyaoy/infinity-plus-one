@@ -1,0 +1,2 @@
+fractal,set,D_fine_anchored,D_fine_offset_mean,D_fine_offset_min,D_fine_offset_each_min,D_fine_offset_each_max,D,D_triadic_3^-4..3^-6,D_triadic_3^-2..3^-6,max_certified_n
+koch,limit,1.29848,1.25487,1.27896,1.24542,1.27648,1.26186,1.28394,1.31946,13
