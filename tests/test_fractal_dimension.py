@@ -268,3 +268,46 @@ def test_quadrant_avoidance_bound_contains_base_cantor_set():
     assert ok[7, words].all()  # cone with bisector 255 degrees, pointing down
     lam, upper = qa.spectral_radius(ok, 4)
     assert 2 <= lam <= upper
+
+
+def _load_script(name):
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location(
+        name, Path(__file__).resolve().parent.parent / "scripts" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_mixed_cycle_is_a_closed_unpruned_path():
+    qa = _load_script("quadrant_avoidance")
+    V = np.array([0, 1], complex)
+    for _ in range(6):
+        V = np.concatenate([qa.W ** qa.S[i] * V / 3 + qa.T[i] for i in range(4)])
+    L = 3
+    ok = qa.unpruned(L, V)
+    n, letters, j0 = qa.mixed_cycle(ok, L)
+    w = [int(c) - 1 for c in letters]
+    assert len(w) == n and w[0] in (1, 2)  # first edge breaks the base rule
+    assert not ((w[0] in (0, 2) and w[1] in (0, 1)) or (w[0] in (1, 3) and w[1] in (2, 3)))
+    j = j0
+    for k in range(n):
+        assert ok[j, sum(w[(k + i) % n] * 4 ** (L - 1 - i) for i in range(L))]
+        j = (j - 2 * qa.S[w[k]]) % 12
+    assert j == j0
+
+
+def test_cantor_cells_matches_endpoint_count():
+    """Every cell meeting C contains an endpoint of a level-14 Cantor interval."""
+    from fractions import Fraction
+
+    ap = _load_script("anchored_prefactor")
+    level = [Fraction(0)]
+    for _ in range(14):
+        level = [x / 3 for x in level] + [Fraction(2, 3) + x / 3 for x in level]
+    pts = level + [x + Fraction(1, 3 ** 14) for x in level]
+    for i in range(1, 9):
+        n = 2 ** i
+        assert ap.cantor_cells(i) == len({min(int(p * n), n - 1) for p in pts})
