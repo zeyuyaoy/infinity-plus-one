@@ -201,3 +201,50 @@ def test_boundary_conventions():
     # ... while touching box (0, 0) only at its top-right corner does not
     t_tr = [np.array([[eps, eps], [2 * eps, eps], [eps, 2 * eps]])]
     assert [0, 0] not in count_triangles(t_tr, eps, return_boxes=True).tolist()
+
+
+@pytest.mark.parametrize("i", range(1, 9))
+def test_koch_certificate_matches_independent_counter(i):
+    # The certificate (exact lattice arithmetic) and the segment counter are independent methods.
+    from fractal_dimension.stabilisation import certify_koch
+
+    cert = certify_koch(i)
+    eps = 2.0**-i
+    for n in (cert["certified_n"], cert["certified_n"] + 1):
+        assert count_segments(get_koch_vertices(n), eps) == cert["N_limit"]
+
+
+def test_koch_certificate_on_shifted_grid():
+    from fractions import Fraction
+
+    from fractal_dimension.stabilisation import certify_koch
+
+    eps = 2.0**-6
+    fx, fy = Fraction(7, 8), Fraction(3, 8)
+    cert = certify_koch(6, (fx, fy))
+    v = get_koch_vertices(cert["certified_n"])
+    assert count_segments(v, eps, offset=(float(fx) * eps, float(fy) * eps)) == cert["N_limit"]
+
+
+@pytest.mark.parametrize("kind,i", [("triadic", 3), ("triadic", 4), ("qoct", 13), ("qoct", 22), ("qoct", 30)])
+def test_koch_certificate_on_triadic_and_quarter_octave_grids(kind, i):
+    from fractal_dimension.stabilisation import certify_koch
+
+    cert = certify_koch(i, kind=kind)
+    eps = 3.0**-i if kind == "triadic" else 2.0 ** (-i / 4)
+    assert count_segments(get_koch_vertices(cert["certified_n"]), eps) == cert["N_limit"]
+
+
+@pytest.mark.parametrize("n", range(1, 7))
+def test_exact_sierpinski_counter_matches_triangle_counter(n):
+    # Independent exact arithmetic in Q(sqrt 3); the full 60-case comparison to i=10 is in docs/methodology.md
+    from fractions import Fraction
+
+    from fractal_dimension.exact import count_sierpinski_exact
+
+    tris = get_sierpinski_triangles(n)
+    for i in range(1, 6):
+        assert count_sierpinski_exact(n, i) == count_triangles(tris, 2.0**-i)
+    eps = 2.0**-5
+    fx, fy = Fraction(3, 8), Fraction(5, 8)
+    assert count_sierpinski_exact(n, 5, (fx, fy)) == count_triangles(tris, eps, offset=(float(fx) * eps, float(fy) * eps))
