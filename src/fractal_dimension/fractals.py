@@ -8,7 +8,7 @@ from typing import List, Sequence
 
 import numpy as np
 
-MAX_ITER = 10
+MAX_ITER = 11
 SQRT3_2 = math.sqrt(3) / 2
 
 # Counter-clockwise rotation by pi/3: turns the middle third of a segment
