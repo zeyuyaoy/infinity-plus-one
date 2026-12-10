@@ -6,21 +6,21 @@ Fine window $\varepsilon=2^{-i}$, $i=6,\ldots,10$ ([fine-window slopes](../resul
 
 | $n$ | Koch $\hat D_W$ | Koch $e_W$ | Sierpiński $\hat D_W$ | Sierpiński $e_W$ |
 |----:|----------------:|-----------:|----------------------:|-----------------:|
-|   1 |           1.004 |     −0.258 |                 1.966 |           +0.381 |
-|   2 |           1.015 |     −0.247 |                 1.930 |           +0.345 |
-|   3 |           1.026 |     −0.236 |                 1.868 |           +0.283 |
-|   4 |           1.077 |     −0.185 |                 1.790 |           +0.205 |
-|   5 |           1.166 |     −0.096 |                 1.704 |           +0.119 |
-|   6 |           1.261 |     −0.001 |                 1.637 |           +0.052 |
+|   1 |           1.004 |     $-0.258$ |                 1.966 |           $+0.381$ |
+|   2 |           1.015 |     $-0.247$ |                 1.930 |           $+0.345$ |
+|   3 |           1.026 |     $-0.236$ |                 1.868 |           $+0.283$ |
+|   4 |           1.077 |     $-0.185$ |                 1.790 |           $+0.205$ |
+|   5 |           1.166 |     $-0.096$ |                 1.704 |           $+0.119$ |
+|   6 |           1.261 |     $-0.001$ |                 1.637 |           $+0.052$ |
 
 At $n=6$ the six five-scale sliding windows ([window regressions](../results/regressions.csv), [sliding-window errors](../results/fig_window_heatmap.png)) give $\hat D_W\in[1.261,1.340]$ for Koch and $[1.603,1.637]$ for Sierpiński. Every fine-window fit has $R^2\ge0.997$; for $K_1$, $R^2=0.999999$ and the relative error is $20.5\%$.
 
 | Approximant | Full error ($i=1,\ldots,10$) | Coarse error ($i=1,\ldots,5$) | Fine error ($i=6,\ldots,10$) |
 |-------------|-----------------------------:|------------------------------:|-----------------------------:|
-| $K_1$       |                       −0.220 |                        −0.133 |                       −0.258 |
-| $K_6$       |                       +0.035 |                        +0.078 |                       −0.001 |
-| $S_1$       |                       +0.245 |                        +0.082 |                       +0.381 |
-| $S_6$       |                       +0.036 |                        +0.033 |                       +0.052 |
+| $K_1$       |                       $-0.220$ |                        $-0.133$ |                       $-0.258$ |
+| $K_6$       |                       $+0.035$ |                        $+0.078$ |                       $-0.001$ |
+| $S_1$       |                       $+0.245$ |                        $+0.082$ |                       $+0.381$ |
+| $S_6$       |                       $+0.036$ |                        $+0.033$ |                       $+0.052$ |
 
 ## Sampling deficit
 
@@ -39,7 +39,7 @@ The [descriptive fit](../results/error_trend_descriptive.csv) $\ln\lvert e_W(n)\
 | Fit | $\lambda$ | Leave-one-out range |
 |-----|----------:|--------------------:|
 | Koch fine ($R^2=0.56$) | 0.87 | 0.21–1.18 |
-| Koch coarse | −0.03 | |
+| Koch coarse | $-0.03$ | |
 | Sierpiński fine | 0.56 | 0.41–0.67 |
 
 ## Crossover scaling
@@ -90,13 +90,13 @@ Let $C=K\cap\{y=0\}$, the middle-thirds Cantor set. The [base-shift table](../re
 
 | $i$ | $N_\varepsilon(C)$ | $N_\varepsilon(C)/N_\varepsilon(K)$ | $\Delta_y$ | standard error | $\Delta_y\big/\tfrac{N_\varepsilon(C)}{N_\varepsilon(K)}$ |
 |----:|---:|---:|---:|---:|---:|
-|   6 |  28 | 0.1400 | −0.0800 | 0.0088 | −0.57 |
-|   7 |  42 | 0.0781 | −0.0258 | 0.0059 | −0.33 |
-|   8 |  70 | 0.0558 | −0.0332 | 0.0037 | −0.60 |
-|   9 | 102 | 0.0320 | −0.0037 | 0.0038 | −0.12 |
-|  10 | 154 | 0.0208 | −0.0146 | 0.0026 | −0.70 |
-|  11 | 240 | 0.0134 | −0.0091 | 0.0017 | −0.68 |
-|  12 | 362 | 0.0085 | −0.0057 | 0.0013 | −0.68 |
+|   6 |  28 | 0.1400 | $-0.0800$ | 0.0088 | $-0.57$ |
+|   7 |  42 | 0.0781 | $-0.0258$ | 0.0059 | $-0.33$ |
+|   8 |  70 | 0.0558 | $-0.0332$ | 0.0037 | $-0.60$ |
+|   9 | 102 | 0.0320 | $-0.0037$ | 0.0038 | $-0.12$ |
+|  10 | 154 | 0.0208 | $-0.0146$ | 0.0026 | $-0.70$ |
+|  11 | 240 | 0.0134 | $-0.0091$ | 0.0017 | $-0.68$ |
+|  12 | 362 | 0.0085 | $-0.0057$ | 0.0013 | $-0.68$ |
 
 ## Grid-offset sensitivity
 
@@ -136,16 +136,46 @@ Collatz–Wielandt bounds on the spectral radius of the sliding-window graph wit
 
 The cycles are $3\,4\,2$ and $3\,3\,2\,2\,4^{L-2}$, with rules as in Lemma 6.10.
 
+The supporting-line description of Theorem 6.15 shows that these cycles are the only obstruction to equality of the base/side description: every point of $A$ has a local supporting line, so $\dim_PA=\ln2/\ln3$ and $\mathcal H^{\ln2/\ln3}(A\cap U)=\infty$ for every open $U$ meeting $K$ (Corollary 6.16).
+
+## Rotated cones
+
+Certified bounds ([cone-spectrum table](../results/extensions/e11_cone_spectrum.csv), Theorem 6.18):
+
+| Cone | Upper graph $L$ | Spectral-radius bound | Upper bound on $\dim_H$ | Lower graph $L$, $N$ | Lower bound on $\dim_H$ |
+|------|---:|---:|---:|---:|---:|
+| axis quadrant $C^0$ | 4 | 2.000000 | 0.6309 | 7, 160 | 0.6073 (exact value $0.6309$) |
+| quadrant rotated by $15^\circ$ | 4 | 2.324718 | 0.7679 | 7, 160 | 0.7311 |
+
+With exact hulls of the graph-directed sets in place of witness triangles, the two bounds meet: $\dim_HA(C^{15})=\ln(1+\psi)/\ln3\approx0.76788$, $\psi^3=\psi+1$ (Theorem 6.19, [exact script](../scripts/rotated_quadrant_exact.py)). The dominant component of the upper graph has 34 nodes and 78 edges, its hulls are triangles with corners at vertices of $K$, and 6 of the separating inequalities hold with equality.
+
+Floating-point upper bounds at $L=6$ for right-angled cones by bisector ([orientation scan](../results/extensions/e11_orientation_scan.csv), numerical only): $2.3247$ at $30^\circ$ and $60^\circ$, $2.2888$ for $34^\circ$–$39^\circ$ and $51^\circ$–$56^\circ$, $2.2056$ at $42^\circ$ and $48^\circ$, and $2.1151$ at $45^\circ$, where the exact value is $2$.
+
+## Certified prefactor oscillation
+
+Enclosures of $G$ from integer arithmetic ([depth 7](../results/extensions/e12_prefactor_certified_m7.csv), [depth 9](../results/extensions/e12_prefactor_certified_m9.csv)), Proposition 8.4:
+
+| $\varepsilon$ | $s=-\ln\varepsilon$ | depth 7 | depth 9 |
+|---:|---:|---|---|
+| $9/100$ | 2.4079 | $[1.184703,1.185289]$ | $[1.185038,1.185067]$ |
+| $57/500$ | 2.1716 | $[1.186191,1.186615]$ | $[1.186425,1.186446]$ |
+
+Both depth-9 intervals lie inside the double-precision band $[1.18494,1.18647]$ of Proposition 8.2.
+
+## Sharp Sierpiński threshold
+
+Proposition 6.4 is sharp over grid translations: at $\varepsilon=0.98\,q_n$ a cell inside the first hole of $S_{n+1}$ gives $N_\varepsilon(S_n)>N_\varepsilon(S_{n+1})$ for $n\le3$. On the anchored dyadic grids the observed earliest depth $n_0=i-2$ (above) coincides with the translation-uniform threshold.
+
 ## Scale-window selection
 
 The rule of E4 ([methods](methodology.md)) selects the window with the smallest range of adjacent-scale slopes among admissible scales $cb^{-n}\le\varepsilon\le1/4$. With $c=1$ ([window-rule table](../results/extensions/e4_window_rule_c1.csv)) it applies to Koch $n=4,5,6$ and Sierpiński $n=6$; with $c=2$ ([window-rule table](../results/extensions/e4_window_rule_c2.csv)) to Koch $n=5,6$.
 
 | Approximant | $\hat D_W$ at $c=1$ | Local-slope band | Signed error |
 |-------------|--------------------:|-----------------:|-------------:|
-| $K_4$       |               1.271 |      1.155–1.459 |       +0.009 |
-| $K_5$       |               1.294 |      1.152–1.492 |       +0.032 |
-| $K_6$       |               1.283 |      1.152–1.422 |       +0.022 |
-| $S_6$       |               1.627 |      1.585–1.663 |       +0.042 |
+| $K_4$       |               1.271 |      1.155–1.459 |       $+0.009$ |
+| $K_5$       |               1.294 |      1.152–1.492 |       $+0.032$ |
+| $K_6$       |               1.283 |      1.152–1.422 |       $+0.022$ |
+| $S_6$       |               1.627 |      1.585–1.663 |       $+0.042$ |
 
 [Wider evaluation](../results/extensions/e8_window_rule_eval.csv): Koch and Sierpiński $n=1,\ldots,10$; Cantor dust of four corner squares ($D=\ln4/\ln3$) and the Vicsek fractal ($D=\ln5/\ln3$), $n=1,\ldots,8$. With $c=1$ the rule applies in 22 cases. Against the fine window its absolute error is smaller in 5, equal in 7 and larger in 10; against the full window it is smaller in 13. Median absolute errors: rule $0.036$, fine $0.025$, full $0.048$, coarse $0.078$.
 

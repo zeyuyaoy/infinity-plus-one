@@ -127,17 +127,22 @@ The first identity follows from Proposition 5.1. For fixed $\varepsilon$, the hy
 
 ### Sierpiński stabilisation
 
-**Proposition 6.4.** On any axis-aligned grid of square cells of side $\varepsilon$, $N_\varepsilon(S_n)$ is non-increasing in $n$. If
+**Proposition 6.4 (sharp Sierpiński threshold).** Let $q_n=\frac{\sqrt3}{2+\sqrt3}\,2^{-n-1}$, the side of the largest axis-parallel square in an equilateral triangle of side $2^{-n-1}$. On grids of half-open cells $[x,x+\varepsilon)\times[y,y+\varepsilon)$, $N_\varepsilon(S_n)$ is non-increasing in $n$, and:
 
-$$
-\varepsilon>\frac{\sqrt3}{2(2+\sqrt3)}\,2^{-n},
-$$
+1. if $\varepsilon\ge q_n$, then for every grid origin the occupied cells of $S_m$ and $S$ coincide for every $m\ge n$;
+2. if $\varepsilon<q_n$, there is a non-empty open set of grid origins for which $N_\varepsilon(S_n)>N_\varepsilon(S_{n+1})\ge N_\varepsilon(S)$.
 
-then the occupied cells of $S_m$ and $S$ coincide for every $m\ge n$. The same statement holds with the outer boundary closed on the anchored reciprocal grids. For dyadic scales $\varepsilon=2^{-i}$ the sufficient condition is $n\ge i-2$, or $\xi\ge1/4$.
+The same holds with the outer boundary closed on the anchored reciprocal grids. With closed cells, part 1 holds unchanged; with open cells, part 1 holds for $\varepsilon>q_n$ and fails at $\varepsilon=q_n$. Since $S\subseteq S_m$, equality of occupied-cell sets and equality of counts are equivalent here. For dyadic scales $\varepsilon=2^{-i}$, part 1 gives $n\ge i-2$, and part 2 shows that $n=i-3$ fails for some origin.
 
-*Proof.* Nesting gives monotonicity. Any axis-aligned square of side $q$ contained in an equilateral triangle of side $a$ with a horizontal edge must fit at a distance of at least $q$ from that edge. The width there is at most $a-2q/\sqrt3$, so $q\le a\sqrt3/(2+\sqrt3)$. The bound also applies when the triangle is inverted.
+*Proof.* Nesting gives monotonicity and $\mathcal O(S)\subseteq\mathcal O(S_m)$. An axis-parallel square of side $s$ inside a closed equilateral triangle of side $a$ with a horizontal edge must lie at distance at least $s$ from the opposite vertex measured along the altitude; the width at that level is at most $a-2s/\sqrt3$, so $s\le a\sqrt3/(2+\sqrt3)$, with equality only for one square. For an inverted triangle that square has its top edge on the horizontal edge and its two lower corners on the slanted edges.
 
-Take a point of $S_n$ in an occupied cell. Shrink the cell by an equal, sufficiently small amount along each axis to obtain a closed square $Q$ that contains the point and whose side exceeds the stated threshold. Along a half-open axis shrink from the excluded edge. If both edges are included, choose an edge at positive distance from the point. At any stage $m\ge n$, suppose $Q$ meets a retained triangle $T$ but misses all three of its corner triangles. Then $Q\cap T$ lies in the open removed triangle $H$, so $Q$ misses $\partial T$. By connectedness $Q\subset\mathrm{int}T$, hence $Q\subset H$. This contradicts the square bound because $H$ has side $2^{-m-1}\le2^{-n-1}$. It follows that $Q$ meets every later stage. The decreasing compact sets $Q\cap S_m$ have non-empty intersection, so the cell meets $S$. The converse follows from $S\subseteq S_m$. $\square$
+Part 1. The boundary of every stage-$k$ triangle is the union of edges of its three corner triangles, so by induction it lies in every later stage and hence in $S$. Let $B$ be a cell meeting $S_m$ with $m\ge n$, and let $T$ be a stage-$m$ triangle meeting $B$. If $B$ meets $\partial T$, it meets $S$. Otherwise $B$ is convex, meets $T$ and misses $\partial T$, so $B\subseteq\operatorname{int}T$. Then $B$ meets a corner triangle $T'$ of $T$: if not, $B$ lies in the open removed triangle $H$ of side $2^{-m-1}\le2^{-n-1}$. Its closure is then a closed square of side $\varepsilon\ge q_n$ in $\bar H$, which forces $\varepsilon=q_n$, $m=n$ and $\bar B$ equal to the unique maximal square of $\bar H$; but the lower-left corner of that square belongs to the half-open cell $B$ and lies on a slanted edge of $H$, so $B\not\subseteq H$. Repeat with $T'$ in place of $T$. The triangles shrink to points while $B$ has positive diameter, so after finitely many steps $B$ meets the boundary of a triangle, and hence meets $S$. For the closed last row and column of the anchored grids, a cell contains points with a coordinate equal to $1$, which lie in no open hole, so the same argument applies.
+
+Part 2. If $\varepsilon<q_n$, a closed square of side $\varepsilon$ fits in the open hole $H$ of the stage-$n$ triangle at the origin, and so does every small translate of it. Choosing the grid origin at the lower-left corner of such a square, the cell lies in $H\subseteq S_n$ and misses $S_{n+1}$.
+
+For open cells at $\varepsilon=q_n$ the open maximal square lies in $H$. For closed cells the closed maximal square meets $\partial H\subseteq S$. $\square$
+
+The test `test_sierpinski_threshold_is_sharp` places a cell inside the first hole at $\varepsilon=0.98\,q_n$ and checks random origins at $1.02\,q_n$ for $n\le3$.
 
 In particular $N_{2^{-i}}(S_6)=N_{2^{-i}}(S)$ for $i\le8$, and $N_{2^{-i}}(S_n)=N_{2^{-i}}(S)$ for $i\le10$ and $n\ge8$.
 
@@ -212,6 +217,79 @@ Proposition 6.9 does not extend to triadic coordinates: $K$ lies locally to the 
 
 The sliding-window graph of the [quadrant-avoidance script](../scripts/quadrant_avoidance.py) gives the bound $\dim_HA\le\ln2.05816/\ln3=0.6571$ at window length $8$ ([spectral-radius table](../results/extensions/e10_quadrant_avoidance.csv)).
 
+### Exact description of the quadrant-avoidance set
+
+Let $H$ be the closed witness triangle of $K$, and $V$ the set of vertices of all $K_m$ (the points $f_u(0)$ and $f_u(1)$).
+
+**Theorem 6.15.** The following sets are equal:
+
+1. $A$, the points of $K$ near which $K$ avoids some open axis-parallel quadrant;
+2. the points $p\in K$ near which $K$ avoids an open half-plane whose boundary line passes through $p$;
+3. $\bigcup_u f_u(K\cap\partial H)$, over all finite words $u$;
+4. $V$ together with the non-vertex points of $K$ whose address has a base or side tail.
+
+*Proof.* (3)=(4): $V\subseteq\bigcup_u f_u(K\cap\partial H)$ because $0,1\in\partial H$, and for non-vertex points Lemma 6.10 identifies $f_u(K\cap\partial H)$ with the points whose tail after $u$ is base or side.
+
+$(4)\subseteq(2)$: Let $p\in f_u(K\cap\partial H)$ be a non-vertex point. Distinct copies of the same level meet only at vertices, and each copy is compact, so $K\cap B(p,r)\subseteq f_u(K)\subseteq f_u(H)$ for small $r$. As $p$ is not a corner of $f_u(H)$, it lies in the relative interior of an edge, and $K$ near $p$ lies in the closed half-plane bounded by that edge's line. For a vertex $p$, $K$ near $p$ is contained in one or two closed sectors of angle $\pi/6$ whose edges have directions in $\frac\pi6\mathbb Z$ (the corners of the witness triangles of the copies meeting at $p$). The two segments of $K_m$ at a junction meet at an angle of $60^\circ$ or $120^\circ$, so the sectors lie in a closed angle of at most $180^\circ$, and the complementary open half-plane is free.
+
+$(2)\subseteq(1)$: an open half-plane $\{\langle x-p,\nu\rangle<0\}$ contains $p+Q$ for the open axis-parallel quadrant $Q$ whose closure contains $-\nu$.
+
+$(1)\subseteq(4)$: Theorem 6.12 shows that a non-vertex point of $A$ lies on the boundary of the witness triangle of one of its copies, and Lemma 6.10 converts this into a base or side tail. $\square$
+
+So $A$ is exactly the set of points with a local supporting line, and the axis-parallel family plays no special role once the supporting line exists; it matters only in Theorem 6.12, where the 30-degree lattice of witness-triangle directions and the four axis quadrants fit together (compare Theorem 6.18).
+
+**Corollary 6.16.** Let $s=\ln2/\ln3$.
+
+1. $A$ is a dense, meagre $F_\sigma$ subset of $K$; its complement in $K$ is a dense $G_\delta$.
+2. $\dim_HA=\dim_PA=s$, while $\underline\dim_BA=\overline\dim_BA=\ln4/\ln3$.
+3. $\mathcal H^s\restriction A$ is $\sigma$-finite, but $\mathcal H^s(A\cap U)=\infty$ for every open $U$ meeting $K$. In particular $\mathcal H^{D_K}(A)=0$.
+
+*Proof.* (1) $V\subseteq A$ is dense in $K$. Each $f_u(K\cap\partial H)$ is compact, and it contains no relatively open subset of $K$, since such a subset contains a copy of $K$, of Hausdorff dimension $D_K>s$. (2) The base and side sets have upper box dimension at most $s$ (Proposition 6.14), so their similar images do too. Packing dimension is countably stable and bounded by the upper box dimension, which gives $\dim_PA\le s\le\dim_HA$. Box dimensions do not change under closure, and $\bar A=K$. (3) Each piece has finite $\mathcal H^s$ measure. Let $C=K\cap\{y=0\}$, the middle-thirds Cantor set, with $\mathcal H^s(C)=1$ (Falconer 2014). For words $u$ ending in $2$ or $3$ the sets $f_u(C)$ are disjoint up to vertices: a non-vertex point in $f_u(C)\cap f_v(C)$ with $v=uw$ would need $w\in\{1,4\}^*$, contradicting the last letter of $v$. There are $2\cdot4^{n-1}$ such words of length $n$, each with $\mathcal H^s(f_u(C))=2^{-n}$, and $\sum_n2^{n-1}=\infty$. Every open $U$ meeting $K$ contains a copy $f_v(K)$, and $f_v(A)\subseteq A$. $\square$
+
+### Rotated cones
+
+For an open convex cone $C$ with apex $0$ and aperture below $\pi$, let $A(C)$ be the set of $p\in K$ with $K\cap(p+C)\cap B(p,r)=\emptyset$ for some $r>0$. Write $C_r$ for $C$ rotated by $60r$ degrees and
+
+$$
+\Gamma_r(C)=\{x\in K: K\cap(x+C_r)=\emptyset\},\qquad r\in\mathbb Z/6.
+$$
+
+Each $\Gamma_r$ is compact: if $x_k\to x$ and $y\in K\cap(x+C_r)$, then $y\in x_k+C_r$ for large $k$ because the cone is open. These are cone versions of the *visible parts* studied by Falconer and Fraser (2013), who show that the part of a set like $K$ visible along a single direction has dimension $1$; requiring visibility through a whole open cone is a stronger condition.
+
+**Proposition 6.17.** If $f_u$ rotates by $60\rho_u$ degrees, then $A(C)\setminus V=\bigcup_uf_u(\Gamma_{-\rho_u}(C))\setminus V$, and $\dim_HA(C)=\max_r\dim_H\Gamma_r(C)$.
+
+*Proof.* For a non-vertex $p\in A(C)$ choose a copy $f_u(K)\ni p$ inside $B(p,r)$ that contains $K\cap B(p,r')$ for some $r'>0$; it misses $p+C$, and in its frame this reads $x\in\Gamma_{-\rho_u}$ with $p=f_u(x)$. Conversely, near a non-vertex $p=f_u(x)$, $K$ coincides with $f_u(K)$. The words $2^k$ realise every rotation, which gives the dimension formula. $\square$
+
+If $x\in\Gamma_r$ has first letter $a$, then $x=f_a(x')$ with $x'\in\Gamma_{r-s_a}$. The [cone-spectrum script](../scripts/cone_spectrum.py) turns this into two graphs on states $(r,\text{last }L-1\text{ letters})$ with edges the words $w$ of length $L$:
+
+* an edge is removed from the *upper graph* when a vertex $z$ of $K$ satisfies $z-t\in\bar C_r$ for all three vertices $t$ of $f_w(H)$; then $z-x\in C_r$ for every interior point $x$ of $f_w(H)$ (as in Lemma 6.11), so only witness-boundary points use removed edges;
+* an edge is kept in the *lower graph* when, for each $b\neq w_1$, a normal $\nu$ with $\langle c,\nu\rangle\le0$ on $C_r$ satisfies $\max_{f_w(H)}\langle\cdot,\nu\rangle\le\min_{f_b(H)}\langle\cdot,\nu\rangle$; then $(x+C_r)\cap f_b(K)=\emptyset$ for every $x\in f_w(H)$, and every address that is a path of kept edges defines a point of $\Gamma_r$.
+
+The upper graph gives $\dim_H\Gamma_r\le\max(s,\ln\rho/\ln3)$, where $\rho$ is its spectral radius and $s$ accounts for the witness-boundary points. The closed walks of length $N$ at a node of the lower graph form a set $W_N$ of words whose free concatenations are again paths, so they generate a sub-system of $\{f_w:|w|=N\}$ satisfying the open set condition, and Moran's theorem gives $\dim_H\Gamma_r\ge\ln|W_N|/(N\ln3)$. Every decision entering these bounds is verified in exact arithmetic: for the cones below the edge directions have slopes in $\mathbb Q(\sqrt3)$, floating point only proposes a dominating vertex or separating normal, and the spectral radius is bounded by an exact Collatz–Wielandt ratio.
+
+**Theorem 6.18.** Let $C^{0}$ be the open quadrant $\{x>0,y>0\}$ and $C^{15}$ its rotation by $15^\circ$. Then
+
+$$
+\dim_HA(C^{0})=\frac{\ln2}{\ln3}\approx0.6309,\qquad
+0.7310\le\dim_HA(C^{15})\le\frac{\ln 2.32471796}{\ln3}<0.76788.
+$$
+
+The upper bound agrees to nine digits with $\ln(1+\psi)/\ln3$, where $\psi\approx1.3247$ is the real root of $\psi^3=\psi+1$. In particular $\dim_HA(C)$ is not invariant under rotation of $C$, and for the rotated quadrant there are points of $K$ with no local supporting line at which $K$ nevertheless avoids the cone; one is the fixed point of $f_2f_1f_3f_4$, about $(0.3625,0.0650)$, which avoids $C^{15}$ rotated by $240^\circ$.
+
+*Proof.* For $C^0$: the upper graph with $L=4$ has Collatz–Wielandt bound $2$ ([cone-spectrum table](../results/extensions/e11_cone_spectrum.csv)), and $A(C^0)\supseteq f_u(C)$ for a copy $f_u$ rotated by $180^\circ$, in whose frame $C^0$ points downwards. For $C^{15}$: the upper graph with $L=4$ has 110 edges and Collatz–Wielandt bound $2.324718\ldots$, that is, $2.3247179581\ldots$. The lower graph with $L=7$ has $36\,624$ edges and $6.479\times10^{55}$ closed walks of length $160$ at one node, and $\ln(6.479\times10^{55})/(160\ln3)>0.7310$. The cycle $2134$ is a closed path of the lower graph from state $4$ that breaks both the base and the side rule, so its fixed point lies in $\Gamma_4\setminus\bigcup_uf_u(K\cap\partial H)$. $\square$
+
+The lower bound of Theorem 6.18 comes from separating whole witness triangles, and it cannot reach the upper bound by refinement alone: the extremal configuration is tangent. Replacing triangles by the exact convex hulls of the graph-directed sets closes the gap.
+
+**Theorem 6.19.** $\dim_HA(C^{15})=\dim_PA(C^{15})=\dfrac{\ln(1+\psi)}{\ln3}\approx0.76788$, where $\psi$ is the real root of $\psi^3=\psi+1$; equivalently $1+\psi$ is the real root of $\lambda^3-3\lambda^2+2\lambda-1$.
+
+*Proof.* Let $G$ be the upper graph with $L=4$ for $C^{15}$ (110 edges, all removals verified exactly). Its non-trivial strongly connected components are a component of 16 nodes with exact Collatz–Wielandt bound $2$, and a component $\mathcal D$ of 34 nodes and 78 edges, all with cone states $3$ or $4$. The [exact script](../scripts/rotated_quadrant_exact.py) solves $(A_{\mathcal D}-(1+\psi)I)x=0$ in the field $\mathbb Q(\psi)$ and checks that the solution is unique up to scaling and has all coordinates positive (using $\psi\in(1.3247179572,1.3247179573)$). By Perron–Frobenius, the spectral radius of $\mathcal D$ is $1+\psi$, so that of $G$ is $\max(2,1+\psi)=1+\psi$.
+
+*Upper bound.* By Proposition 6.17, $\dim A(C^{15})=\max_r\dim\Gamma_r$. A point of $\Gamma_r$ either lies on the boundary of one of its witness triangles, a set of dimension $\ln2/\ln3$, or has an address all of whose windows are edges of $G$ with the induced states. The number of such words of length $n$ is $O(n^k(1+\psi)^n)$, so these points have upper box dimension at most $\ln(1+\psi)/\ln3$. Packing dimension is countably stable and bounded by the upper box dimension.
+
+*Lower bound.* For a node $v$ of $\mathcal D$ let $X_v$ be the set of points whose addresses are infinite paths in $\mathcal D$ from $v$; every edge out of $v$ has the same first letter $a_v$. The script proposes, by a floating-point hull iteration, a triangle $Q_v$ whose corners are vertices $f_u(0)$ or $f_u(1)$ of $K$, and then verifies exactly that $f_{a_v}(Q_u)\subseteq Q_v$ for every edge $v\to u$ of $\mathcal D$. Hence $X_v\subseteq Q_v$. For every $v$ and $b\ne a_v$ it finds a normal $\nu$ with $\langle c,\nu\rangle\le0$ on $C_{r(v)}$ and $\max_{Q_v}\langle\cdot,\nu\rangle\le\min_{f_b(H)}\langle\cdot,\nu\rangle$; six of these inequalities are equalities. Since the cone is open, $\langle y,\nu\rangle<\max_{Q_v}\langle\cdot,\nu\rangle$ for $y\in x+C_{r(v)}$, $x\in Q_v$, so $x+C_{r(v)}$ misses $f_b(K)$. Applying this at every level of the address shows $X_v\subseteq\Gamma_{r(v)}$. The graph is deterministic in the letters, so distinct closed walks of length $N$ at $v$ give distinct words; they generate a sub-system of $\{f_w:|w|=N\}$ with the open set condition whose attractor lies in $X_v$. By Perron–Frobenius, $(A_{\mathcal D}^N)_{vv}^{1/N}\to1+\psi$ along multiples of the period, and Moran's theorem gives $\dim_HX_v\ge\ln(1+\psi)/\ln3$. $\square$
+
+The tangencies explain the slow growth of the lower bound in Theorem 6.18: each triangle-based separation fails by a margin that shrinks like $3^{-k}$ but never vanishes. The exact value $\ln(1+\psi)/\ln3$ exceeds the axis value $\ln2/\ln3$ by $0.137$. A floating-point scan of right-angled cones ([orientation scan](../results/extensions/e11_orientation_scan.csv), numerical only) gives upper bounds symmetric about the axis orientation (bisector $45^\circ$), largest for bisectors in $30^\circ+60^\circ\mathbb Z$ (the case of Theorem 6.19) and smallest at the axis orientation, where the window length needed for convergence grows; the exact value there is $\ln2/\ln3$ by Theorem 6.12.
+
 ## Crossover models
 
 The following identities hold for counts averaged over the grid origin. Applied to a fixed grid they are approximations, and sums over components ignore shared cells.
@@ -272,7 +350,7 @@ For a fixed window $W$, let $e_W(E)$ denote the signed difference from $D$ of th
 
 Write $N_\varepsilon(K)\varepsilon^{D}$ for the prefactor. Average the grid origin uniformly over $[0,\varepsilon)^2$ on the infinite half-open grid. As in the triangle-count model, the mean count is $\tilde N_\varepsilon(K)=\mathrm{area}(K\oplus\varepsilon Q)/\varepsilon^2$, where $Q$ is the unit square. Let $Q_\varphi$ be $Q$ rotated by $\varphi$, and put $V_\varphi(\varepsilon)=\mathrm{area}(K\oplus\varepsilon Q_\varphi)$, $s=-\ln\varepsilon$ and $Z_\varphi(s)=\varepsilon^{D-2}V_\varphi(\varepsilon)$. Then $\tilde N_\varepsilon(K)\varepsilon^D=Z_0(s)$. Let $O_\varphi(\varepsilon)$ be the sum of the three areas $\mathrm{area}\big((K_j\oplus\varepsilon Q_\varphi)\cap(K_{j+1}\oplus\varepsilon Q_\varphi)\big)$ over adjacent first-level copies $K_j$ and $K_{j+1}$.
 
-**Proposition 8.1 (averaged prefactor).** There is a continuous function $G$ of period $\ln3$ with $\tilde N_\varepsilon(K)\varepsilon^D-G(-\ln\varepsilon)\to0$ as $\varepsilon\to0$. For $0<\varepsilon\le0.06$,
+**Proposition 8.1.** There is a continuous function $G$ of period $\ln3$ with $\tilde N_\varepsilon(K)\varepsilon^D-G(-\ln\varepsilon)\to0$ as $\varepsilon\to0$. For $0<\varepsilon\le0.06$,
 
 $$
 G(-\ln\varepsilon)=\frac{\varepsilon^{D-2}}{3}\sum_{\varphi\in\{0,\pi/6,\pi/3\}}\Big(V_\varphi(\varepsilon)-\tfrac13O_\varphi(\varepsilon)\Big).
@@ -292,7 +370,7 @@ The vector recursion has a circulant transition matrix with entries $\tfrac12,\t
 
 **Proposition 8.2.** $G$ is not constant. Consequently $\tilde N_\varepsilon(K)\varepsilon^D$ has no limit as $\varepsilon\to0$. Along $\varepsilon=2^{-i}$, the phases $i\ln2$ modulo $\ln3$ are equidistributed because $\ln2/\ln3$ is irrational. The limit points of $\tilde N_{2^{-i}}(K)2^{-iD}$ therefore fill the interval $[\min G,\max G]$.
 
-*Proof.* The vertices of $K_8$ lie on $K$, and $K$ lies in the union of the witness triangles of the $K_8$ segments. The neighbourhoods of these two sets bracket every area and overlap in Proposition 8.1, giving lower and upper bounds for $G$. The [prefactor script](../scripts/prefactor.py) evaluates them at 24 phases over one period, in double precision. At $t=0.754$ the upper bound is $1.18506$, and at $t=1.074$ the lower bound is $1.18636$. Over the sampled phases the bounds lie in $[1.18494,1.18647]$, so $G$ varies by about $0.13\%$. Repeating the computation with $K_9$ at these two phases tightens the bounds to $1.185054$ and $1.186428$, as recorded in the [prefactor checks](../results/extensions/e7_prefactor_checks.csv). $\square$
+*Proof.* A rigorous proof is Proposition 8.4 below; the original double-precision argument follows. The vertices of $K_8$ lie on $K$, and $K$ lies in the union of the witness triangles of the $K_8$ segments. The neighbourhoods of these two sets bracket every area and overlap in Proposition 8.1, giving lower and upper bounds for $G$. The [prefactor script](../scripts/prefactor.py) evaluates them at 24 phases over one period, in double precision. At $t=0.754$ the upper bound is $1.18506$, and at $t=1.074$ the lower bound is $1.18636$. Over the sampled phases the bounds lie in $[1.18494,1.18647]$, so $G$ varies by about $0.13\%$. Repeating the computation with $K_9$ at these two phases tightens the bounds to $1.185054$ and $1.186428$, as recorded in the [prefactor checks](../results/extensions/e7_prefactor_checks.csv). $\square$
 
 The polygon areas are computed in double precision, not interval arithmetic; the relative rounding error is of order $10^{-15}$ and the separation is $1.4\times10^{-3}$.
 
@@ -311,6 +389,19 @@ Since $3^{-D/2}=\tfrac12$, this becomes $\bar Z(s)=\bar Z(s-h)-\bar p(s)$ with $
 The halves lie in the triangles with vertices $0,a,\tfrac13$ and $a,1,\tfrac23$, which meet only at the apex $a$. At $a$ these triangles occupy sectors of angle $\pi/6$ whose directions differ by between $\pi/3$ and $2\pi/3$. As in Proposition 8.1, only points within $2\sqrt{2/3}\,\varepsilon$ of $a$ contribute to $P_\varphi(\varepsilon)$. Near $a$ the two halves are images of $K$ near its endpoints, and $K\cap B(1,r)$ and $K\cap B(0,r)$ are invariant under the homotheties $f_4$ and $f_1$ for $r\le\tfrac13$. Hence both halves are invariant within distance $1/(3\sqrt3)$ of $a$ under the homothety of ratio $\tfrac13$ about $a$. This gives $P_\varphi(\varepsilon/3)=P_\varphi(\varepsilon)/9$ and $\bar p(s+2h)=\bar p(s)/4$ for $\varepsilon\le1/(6\sqrt2)$. The sum $\sum_m\bar p(s+mh)$ therefore converges, so $\bar Z(s+kh)$ has a limit as $k\to\infty$. That limit is unchanged when $s$ is replaced by $s+h$. Along even $k$ it equals $G(s)$, so $G(s+h)=G(s)$. Since $2\ln2/\ln3$ is irrational, the phases are equidistributed. $\square$
 
 The proof also gives $G(s)=\bar Z(s)-\tfrac43\bar p(s+h)-\tfrac13\bar p(s)$ for $\varepsilon\le1/(6\sqrt2)$. Bounding these areas with $K_8$ as in Proposition 8.2 gives a second enclosure of $G$; at both extreme phases it contains the band of Proposition 8.2 ([prefactor checks](../results/extensions/e7_prefactor_checks.csv)).
+
+**Proposition 8.4.** $G(-\ln\tfrac{9}{100})\in[1.185038,1.185067]$ and $G(-\ln\tfrac{57}{500})\in[1.186425,1.186446]$. Hence $\max G-\min G>1.35\times10^{-3}$.
+
+*Proof.* Put $h=\tfrac12\ln3$ and $e=e^{-s}\le1/(6\sqrt2)$. The two-piece recursion $\bar Z(s)=\bar Z(s-h)-\bar p(s)$ of Proposition 8.3 is exact for every $s$, and the scaling $\bar p(s+2h)=\bar p(s)/4$ holds for $e\le1/(6\sqrt2)$, hence also at $s+h$. Summing the two geometric series in $G(s)=\bar Z(s)-\sum_{j\ge1}\bar p(s+jh)$ and eliminating $\bar p$ gives
+
+$$
+G(s)=\frac{4\bar Z(s+h)-\bar Z(s-h)}3
+=\frac{e^{D-2}}9\Big(6\sum_\varphi V_\varphi(e/\sqrt3)-\tfrac23\sum_\varphi V_\varphi(\sqrt3\,e)\Big),
+$$
+
+using $3^{D/2}=2$; the sums run over $\varphi\in\{0,\pi/6,\pi/3\}$. Only areas of neighbourhoods of $K$ itself appear, so no intersection areas need to be enclosed. In the frame rotated by $-\varphi$, the squares of side $d$ centred at the vertices of $K_9$ lie in $K\oplus dQ_\varphi$, and $K\oplus dQ_\varphi$ lies in the union of the axis-parallel bounding boxes of the level-$9$ witness triangles grown by $d/2$. All coordinates are $(A+B\sqrt3)/\mathrm{den}$ with integers $A,B,\mathrm{den}$, and $e\in\{9/100,57/500\}$ keeps $d$ in that form. The [certified-prefactor script](../scripts/prefactor_certified.py) rounds them inwards (lower bound) or outwards (upper bound) to the grid $2^{-40}$ using `math.isqrt`, and measures the unions of the resulting integer rectangles exactly by a sweep. The factor $e^{D-2}$ is enclosed with the `decimal` module, whose `ln` and `exp` are correctly rounded, at 60 digits with relative pad $10^{-50}$. The result ([table](../results/extensions/e12_prefactor_certified_m9.csv)) is $G(-\ln0.09)/G(-\ln0.114)\in[0.998813,0.998855]$; the stated intervals follow from the same integers. At depth $7$ the enclosures already separate (ratio at most $0.99924$), which the test suite rechecks. $\square$
+
+This makes Proposition 8.2 a computer-assisted theorem: $\tilde N_\varepsilon(K)\varepsilon^D$ has no limit, and along $\varepsilon=2^{-i}$ its limit points fill $[\min G,\max G]$, an interval of length greater than $1.35\times10^{-3}$.
 
 ### Anchored grid
 

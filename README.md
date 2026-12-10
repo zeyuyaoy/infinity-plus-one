@@ -27,10 +27,14 @@ python scripts/prefactor.py
 python scripts/anchored_prefactor.py
 python scripts/quadrant_avoidance.py
 python scripts/window_rule_eval.py
+python scripts/cone_spectrum.py --L-low 7 --N 160
+python scripts/cone_spectrum.py --scan
+python scripts/prefactor_certified.py --m 9
+python scripts/rotated_quadrant_exact.py
 python -m pytest
 ~~~
 
-The first script writes to [results/](results/) and the others to [results/extensions/](results/extensions/). The prefactor script needs shapely, which the `dev` extra installs, and takes several minutes. The anchored-prefactor script reads its output and takes about half an hour. Each accepts an alternative `--output` directory.
+The first script writes to [results/](results/) and the others to [results/extensions/](results/extensions/). The prefactor script needs shapely, which the `dev` extra installs, and takes several minutes. The anchored-prefactor script reads its output and takes about half an hour. The cone-spectrum run takes about ten minutes and the certified prefactor at depth 9 a few minutes. Each accepts an alternative `--output` directory.
 
 ## Study provenance
 
