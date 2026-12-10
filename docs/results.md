@@ -36,9 +36,9 @@ $$
 e_W(n)=[\hat D_W(E)-D]+[\hat D_W(E_n)-\hat D_W(E)].
 $$
 
-For Sierpiński, the [stabilisation proposition](mathematics.md#sierpiński-stabilisation) gives equality of anchored dyadic counts at every scale in the fine window once $n\ge8$. The resulting error is approximately $+0.004$. For Koch, the anchored fine-window error ([iteration summary](../results/iteration_accuracy.csv)) changes from $-0.096$ at $n=5$ to $-0.001$ at $n=6$ and $+0.036$ at $n=9$. The count for $K_9$ remains a proxy for the limiting Koch count.
+For Sierpiński, the [stabilisation proposition](mathematics.md#sierpiński-stabilisation) gives equality of anchored dyadic counts at every scale in the fine window once $n\ge8$. The resulting error is approximately $+0.004$. For Koch, the anchored fine-window error ([iteration summary](../results/iteration_accuracy.csv)) changes from $-0.096$ at $n=5$ to $-0.001$ at $n=6$. Propositions 6.6 and 6.7 give exact limit counts on this window and equality from $n=10$. The limit error is $+0.037$, so the Koch error is eventually constant at that value.
 
-The original assessment fitted an exponential relation to the absolute error. The [descriptive fit](../results/error_trend_descriptive.csv) $\ln\lvert e_W(n)\rvert=\alpha+\beta n$ over $n=1,\ldots,6$ gives $\lambda=-\beta/\ln b$, where $b=3$ for Koch and $b=2$ for Sierpiński. The Koch fine-window fit yields $\lambda=0.87$ ($R^2=0.56$), with a range of $0.21$–$1.18$ on omitting one depth at a time. The Koch coarse-window fit yields $\lambda=-0.03$. The Sierpiński fine-window value is $0.56$, with a deletion range of $0.41$–$0.67$. The Koch absolute error grows from about $0.001$ at $n=6$ to $0.036$ at $n=9$, and the Sierpiński error stabilises above zero. The dependence on the window and on individual depths further limits the descriptive fit. These calculations give no asymptotic convergence rate.
+The original assessment fitted an exponential relation to the absolute error. The [descriptive fit](../results/error_trend_descriptive.csv) $\ln\lvert e_W(n)\rvert=\alpha+\beta n$ over $n=1,\ldots,6$ gives $\lambda=-\beta/\ln b$, where $b=3$ for Koch and $b=2$ for Sierpiński. The Koch fine-window fit yields $\lambda=0.87$ ($R^2=0.56$), with a range of $0.21$–$1.18$ on omitting one depth at a time. The Koch coarse-window fit yields $\lambda=-0.03$. The Sierpiński fine-window value is $0.56$, with a deletion range of $0.41$–$0.67$. The Koch absolute error grows from about $0.001$ at $n=6$ to its limit value $0.037$, and the Sierpiński error stabilises at $+0.004$. Both errors are exactly constant from $n=10$ and $n=8$, respectively. The dependence on the window and on individual depths further limits the descriptive fit. An error that becomes exactly constant at finite depth has no asymptotic convergence rate, so the fitted $\lambda$ describes only the transient.
 
 ## Crossover scaling
 
@@ -57,7 +57,13 @@ Sierpiński slopes align most closely at small $\xi$. The Koch table contains no
 
 The orange curve gives the logarithmic derivative of the area and projected-width count model. Evaluated at the Sierpiński secant midpoints, it differs from the secants by a median absolute amount of $0.005$ for $\ln\xi<-2.3$, $0.089$ for $-2.3\le\ln\xi<-1$ and $0.321$ for $-1\le\ln\xi<0$. The local model omits the constant contribution of each triangle and double-counts boxes shared by neighbouring triangles. Both effects matter more near the crossover.
 
-For $S_{10}$ at the last three dyadic scales ($i=10,11,12$), the [normalised counts](../results/extensions/fig_e1_prefactor.png) $N_{2^{-i}}3^{-i}$, computed from the [dense counts](../results/extensions/e1_dense_counts.csv), all round to $1.489$. This subsequence omits the intervening quarter-octave scales. For $K_9$, the log normalised count $\ln(N_{\varepsilon}\varepsilon^{D_K})$ fluctuates and increases by $0.344$ from $\varepsilon=1/2$ to $2^{-12}$. The sampled variation leaves an asymptotic prefactor limit and any fixed-grid oscillation period undetermined.
+For $S_{10}$ at the last three dyadic scales ($i=10,11,12$), the [normalised counts](../results/extensions/fig_e1_prefactor.png) $N_{2^{-i}}3^{-i}$, computed from the [dense counts](../results/extensions/e1_dense_counts.csv), all round to $1.489$. By Proposition 6.4, $S_{10}$ has the counts of $S$ at every one of these scales. For Koch the figure uses [certified limit counts](../results/extensions/e6_koch_limit_counts.csv) on the quarter-octave grid. The log normalised count $\ln(N_{\varepsilon}(K)\varepsilon^{D_K})$ fluctuates and increases by $0.348$ from $\varepsilon=1/2$ to $2^{-12}$.
+
+## Prefactor oscillation
+
+Proposition 8.1 shows that the offset-averaged prefactor $\tilde N_\varepsilon(K)\varepsilon^{D}$ approaches a function $G(-\ln\varepsilon)$ of period $\ln3$. The [certified bounds](../results/extensions/e7_prefactor.csv) place $G$ between $1.1849$ and $1.1865$ and show that it is not constant (Proposition 8.2). The averaged prefactor therefore oscillates log-periodically with a relative amplitude of about $0.13\%$ and has no limit. Its values also repeat after half a period.
+
+The anchored grid behaves differently. Over $i=1,\ldots,13$, $\ln(N_{2^{-i}}(K)2^{-iD})$ ranges from $-0.182$ to $0.194$, whereas $\ln G$ stays between $0.1697$ and $0.1710$. For $i=10,\ldots,13$ the anchored values lie between $0.163$ and $0.169$, slightly below that band. This [comparison figure](../results/extensions/fig_e7_prefactor.png) shows that a single fixed grid adds placement effects far larger than the intrinsic oscillation. Whether the anchored prefactor itself converges is not decided by these results.
 
 ## Grid-offset sensitivity
 
@@ -66,15 +72,15 @@ We further compare the anchored fine-window fit with 16 fixed relative phases ([
 | Approximant | Anchored $\hat D_W$ | Mean-count $\hat D_W$ | Range of translated fits |
 |-------------|--------------------:|----------------------:|-------------------------:|
 | $K_6$       |               1.261 |                 1.216 |              1.206–1.240 |
-| $K_9$       |               1.298 |                 1.255 |              1.245–1.276 |
+| $K$ (certified) |           1.298 |                 1.255 |              1.245–1.276 |
 | $S_6$       |               1.637 |                 1.632 |              1.622–1.639 |
 | $S_{10}$    |               1.589 |                 1.584 |              1.574–1.592 |
 
-All 16 translated fits for $K_6$ underestimate $D_K$, with errors from $-0.056$ to $-0.022$. At $K_9$ the error is $+0.036$ on the anchored grid and $-0.007$ for the mean-count fit. The translated fits have a narrower range for Sierpiński in these comparisons. These ranges describe the chosen phases. Triadic scales leave a discrepancy for Koch even at $n=9$, giving slopes of $1.284$ for $i=4,\ldots,6$ and $1.319$ for $i=2,\ldots,6$ with $\varepsilon=3^{-i}$. The corresponding $n=6$ values are $1.212$ and $1.291$.
+All 16 translated fits for $K_6$ underestimate $D_K$, with errors from $-0.056$ to $-0.022$. For the limit curve the [certified counts](../results/extensions/e5_koch_limit_fits.csv) give $+0.037$ on the anchored grid and $-0.007$ for the mean-count fit, with translated fits from $-0.016$ to $+0.015$. The former proxy $K_9$ gave the same values to three decimals. The translated fits have a narrower range for Sierpiński in these comparisons. These ranges describe the chosen phases. Triadic scales leave a discrepancy for the limit curve itself, with [certified triadic counts](../results/extensions/e5_koch_limit_fits.csv) giving slopes of $1.284$ for $i=4,\ldots,6$ and $1.319$ for $i=2,\ldots,6$ with $\varepsilon=3^{-i}$. The corresponding $n=6$ values are $1.212$ and $1.291$.
 
 ## Fixed-scale count stabilisation
 
-We further record, in the [stabilisation table](../results/extensions/e2_stabilisation.csv), the earliest depth of a run of counts equal to the corresponding deep-approximant count through the largest computed $n$. For Sierpiński at $\varepsilon=2^{-i}$ and $i=3,\ldots,10$, the earliest reported equality occurs at $n=i-2$, or $\xi=1/4$. The mathematical bound guarantees equality with the limit from those depths. For Koch, using $K_9$ for comparison, the earliest matching depths are $1,1,2,3,5,5,7,7,8$ for $i=1,\ldots,9$, with $\xi$ as large as $17.09$. At $i=10$, $K_8$ meets 7,384 boxes and $K_9$ meets 7,398. The observed matches leave stabilisation beyond the computed depths open.
+We further record, in the [stabilisation table](../results/extensions/e2_stabilisation.csv), the earliest depth $n_0$ from which every count equals the limit count. For Sierpiński at $\varepsilon=2^{-i}$ and $i=3,\ldots,10$, the earliest reported equality occurs at $n=i-2$, or $\xi=1/4$. Proposition 6.4 guarantees equality with the limit from those depths. For Koch, Proposition 6.7 gives $n_0=1,1,2,3,5,5,7,7,8,10$ for $i=1,\ldots,10$, with $\xi$ as large as $57.7$. At $i=10$, $K_9$ meets 7,398 boxes and the limit curve meets 7,402, so the former proxy was four boxes short there. The Koch threshold in $\xi$ is irregular, unlike the constant $\xi=1/4$ for Sierpiński. The pipeline certifies the limit counts down to $i=13$ ($102{,}062$ boxes). One-off runs outside the pipeline gave $243{,}386$ at $i=14$ and $590{,}848$ at $i=15$; each finer scale costs about four times as much.
 
 ## Scale-window selection
 
@@ -86,3 +92,14 @@ We further select a window ([selection method](methodology.md)) by minimising th
 | $K_5$       |               1.294 |      1.152–1.492 |       +0.032 |
 | $K_6$       |               1.283 |      1.152–1.422 |       +0.022 |
 | $S_6$       |               1.627 |      1.585–1.663 |       +0.042 |
+
+The [wider evaluation](../results/extensions/e8_window_rule_eval.csv) applies the same rule to Koch and Sierpiński for $n=1,\ldots,10$, and to two square fractals with known dimension for $n=1,\ldots,8$. These are the Cantor dust of four corner squares ($D=\ln4/\ln3$) and the Vicsek fractal ($D=\ln5/\ln3$). With $c=1$ the rule applies in 22 cases. Compared with the fixed fine window, it gives a smaller absolute error in 5 cases, the same in 7 and a larger one in 10. The median absolute errors are $0.036$ for the rule, $0.025$ for the fine window, $0.048$ for the full window and $0.078$ for the coarse window.
+
+| Fractal     | Cases | Rule median $\lvert e\rvert$ | Fine-window median $\lvert e\rvert$ |
+|-------------|------:|-----------------------------:|------------------------------------:|
+| Koch        |     7 |                        0.033 |                               0.036 |
+| Sierpiński  |     5 |                        0.018 |                               0.004 |
+| Cantor dust |     5 |                        0.144 |                               0.022 |
+| Vicsek      |     5 |                        0.120 |                               0.001 |
+
+The smallest-range criterion therefore does not identify the most accurate window on these examples. It beats the full window in 13 of the 22 cases but not the fine window. Flat local slopes indicate a stable scaling regime, which need not be the regime of the limiting set.

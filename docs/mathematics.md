@@ -141,7 +141,38 @@ then the occupied cells of $S_m$ and $S$ coincide for every $m\ge n$. The same s
 
 Take a point of $S_n$ in an occupied cell. Shrink the cell by an equal, sufficiently small amount along each axis to obtain a closed square $Q$ that contains the point and whose side exceeds the stated threshold. Along a half-open axis shrink from the excluded edge. If both edges are included, choose an edge at positive distance from the point. At any stage $m\ge n$, suppose $Q$ meets a retained triangle $T$ but misses all three of its corner triangles. Then $Q\cap T$ lies in the open removed triangle $H$, so $Q$ misses $\partial T$. By connectedness $Q\subset\mathrm{int}T$, hence $Q\subset H$. This contradicts the square bound because $H$ has side $2^{-m-1}\le2^{-n-1}$. It follows that $Q$ meets every later stage. The decreasing compact sets $Q\cap S_m$ have non-empty intersection, so the cell meets $S$. The converse follows from $S\subseteq S_m$. $\square$
 
-The $S_6$ counts therefore equal the limit counts at all dyadic scales $\varepsilon\ge2^{-8}$. On the fine window $i=6,\ldots,10$, equality holds at every scale from $n=8$ onwards. The [stabilisation experiment](results.md#fixed-scale-count-stabilisation) documents the first stage of equality. Its Koch results compare with the finite proxy $K_9$.
+The $S_6$ counts therefore equal the limit counts at all dyadic scales $\varepsilon\ge2^{-8}$. On the fine window $i=6,\ldots,10$, equality holds at every scale from $n=8$ onwards. The [stabilisation experiment](results.md#fixed-scale-count-stabilisation) documents the first stage of equality.
+
+### Koch stabilisation
+
+The Koch approximants are not nested, so the Sierpiński argument does not transfer. Two facts replace it. Every vertex of $K_m$ lies on $K$ and on every later $K_n$. Every level-$m$ copy of $K$, together with the part of each later $K_n$ over the same segment, lies in that segment's closed witness triangle.
+
+Write the level-$m$ lattice point $(a,b)$ for $x=(2a+b)/(2\cdot3^m)$ and $y=\sqrt3\,b/(2\cdot3^m)$. Every vertex of $K_m$ is such a point. Hence vertex abscissae lie in $\tfrac12 3^{-m}\mathbb Z$ and vertex ordinates in $\tfrac{\sqrt3}{2}3^{-m}\mathbb Z$.
+
+**Lemma 6.5 (one-sided contacts).** Suppose $p\in K$ lies on a line $y=c$ and $K$ stays on one side of the line near $p$. Then $c\in\tfrac{\sqrt3}{2}3^{-m}\mathbb Z$ for some $m$, so $c=0$ if $c$ is rational. For a vertical line $x=c$ with $c$ dyadic, the same argument gives $c\in\{0,\tfrac12,1\}$.
+
+*Proof.* Choose a copy $C\ni p$ of small enough level $m$ to lie in the neighbourhood. Suppose $y\le c$ on $C$; the other case is symmetric. Since $y(p)=c$, the maximum of $y$ over $C$ is $c$. The witness triangle of $C$ contains $C$, and its vertices are vertices of $K_{m+1}$ lying on $C$. A linear function attains its maximum over the triangle at a vertex $v$, so $y(v)=c$. A dyadic $c$ in $\tfrac12 3^{-m}\mathbb Z$ lies in $\tfrac12\mathbb Z$. $\square$
+
+The line $x=\tfrac12$ meets $K$ only at the apex, and $K$ lies on both sides of it there. The lines $x=0$ and $x=1$ meet $K$ only at its endpoints.
+
+**Proposition 6.6.** Let $\varepsilon=2^{-i}$ on the anchored grid with unit-square closure. Suppose no grid vertex $(j\varepsilon,k\varepsilon)$ with $k\ge1$ lies on $K$. Then there is an $n_0$ with $N_\varepsilon(K_n)=N_\varepsilon(K)$ for every $n\ge n_0$.
+
+*Proof.* There are finitely many cells, so it suffices to treat one cell $B$. If $K$ misses the closure $\bar B$, then $\mathrm{dist}(K,\bar B)>0$. Because $d_H(K_n,K)\le3^{-n}$, $K_n$ misses $B$ for large $n$.
+
+Otherwise take $p\in K\cap\bar B$. Suppose first that $p$ lies inside $B$ or on the relative interior of an edge. Lemma 6.5 and the remarks above give one of two cases. Either $K$ has points on both sides of that edge's line arbitrarily close to $p$, and so meets the interior of $B$. Or the edge is part of the baseline $y=0$, where the closed bottom edge belongs to $B$. In both cases a small disc $U$ about a point of $K$ meets the witness triangle of $K$ only inside $B$. The witness triangle contains every $K_n$, so $K_n$ meets $U$ and hence $B$ for large $n$.
+
+By hypothesis, a corner of $B$ that lies on $K$ is on $y=0$. Such a corner is an endpoint of $K$ or a dyadic point of the Cantor set $K\cap\{y=0\}$. A dyadic point in $(0,1)$ is not an endpoint of a removed interval, so Cantor points lie on both sides of it. Hence $p$ can be replaced by a point on the relative interior of an edge of $B$, which reduces to the previous case. $\square$
+
+Proposition 6.6 gives existence but no depth. The function `certify_koch` in [stabilisation.py](../src/fractal_dimension/stabilisation.py) supplies a depth and the limit count. It descends through the copies of $K$ level by level.
+
+1. It marks a cell yes at level $m$ when the cell contains a lattice vertex of $K_m$. Box indices of lattice points are computed in exact integer arithmetic.
+2. It discards a copy once every cell meeting its witness triangle is already marked. A floating-point separation test treats a cell as meeting the triangle unless the gap exceeds $10^{-12}$.
+
+When no copy remains at level $L$, the marked cells are exactly those met by $K$ and by every $K_n$ with $n\ge L$. This needs no hypothesis on grid vertices.
+
+**Proposition 6.7 (certified).** On the anchored dyadic grids, $N_{2^{-i}}(K)=2,6,14,32,90,200,538,1254,3184,7402$ for $i=1,\ldots,10$. Equality $N_{2^{-i}}(K_n)=N_{2^{-i}}(K)$ holds for every $n\ge n_0$, with $n_0=1,1,2,3,5,5,7,7,8,10$. For depths below the certified level, the proof combines the certificate with direct exact counts of $K_n$. The 16 translated grids of the offset experiment are also certified, up to level $13$. The same procedure certifies the anchored triadic grids $\varepsilon=3^{-i}$ for $i\le7$, the quarter-octave grids $\varepsilon=2^{-k/4}$ for $4\le k\le48$, and the dyadic grids down to $i=15$. On triadic grids some vertices lie on grid lines, and the exact half-open test on the axes handles them.
+
+Hence $K_9$ is exact at $i\le9$ but undercounts by four cells at $i=10$. The tests check the certificate against the independent segment counter.
 
 ## Crossover models
 
@@ -197,4 +228,32 @@ The projected widths determine the leading departure of this model from the area
 
 The rescaling from $(n,\varepsilon)$ to $(n-1,2\varepsilon)$ preserves $\xi$ for Sierpiński. On the anchored dyadic grid, the first two corner copies have aligned horizontal translations in units of $\varepsilon$ whenever $\varepsilon\le1/2$. For $\varepsilon\le1/4$ the third copy is aligned horizontally as well, but its vertical translation is incommensurate with that grid. Approximate additivity and weak dependence on the induced offsets would give $N_\varepsilon(S_n)\approx3N_{2\varepsilon}(S_{n-1})$, which would favour coincident slope curves in $\xi$. Shared cells, boundary conventions and changing offsets limit this argument. For Koch, rotations of $\pm\pi/3$ also change grid orientation, and the refinement $\varepsilon\mapsto3\varepsilon$ does not preserve the dyadic scale sequence. These mechanisms motivate the comparison, whose accuracy is empirical.
 
-For a fixed window $W$, let $e_W(E)$ denote the signed difference from $D$ of the same fit to the limit set. Then $e_W(n)=e_W(E)+[e_W(n)-e_W(E)]$. The first term is finite-window bias, which depends on the grid and scale range. The second quantifies the effect of finite depth. Proposition 6.4 makes that term exactly zero for Sierpiński once $n$ reaches the threshold for the finest scale in $W$. The Koch proxy supplies a finite-depth comparison only. The decomposition and the factor-nine bound give no exponential law for the errors.
+For a fixed window $W$, let $e_W(E)$ denote the signed difference from $D$ of the same fit to the limit set. Then $e_W(n)=e_W(E)+[e_W(n)-e_W(E)]$. The first term is finite-window bias, which depends on the grid and scale range. The second quantifies the effect of finite depth. Proposition 6.4 makes that term exactly zero for Sierpiński once $n$ reaches the threshold for the finest scale in $W$. Propositions 6.6 and 6.7 make it zero for Koch on the anchored dyadic fine window once $n\ge10$. For any fixed window covered by the propositions, $e_W(n)$ is eventually constant, so it has no asymptotic convergence rate. The decomposition and the factor-nine bound give no exponential law for the errors.
+
+## Prefactor oscillation
+
+Write $N_\varepsilon(K)\varepsilon^{D}$ for the prefactor. Its limit as $\varepsilon\to0$ is a separate question from stabilisation in $n$. Average the grid origin uniformly over $[0,\varepsilon)^2$ on the infinite half-open grid. As in the triangle-count model, the mean count is $\tilde N_\varepsilon(K)=\mathrm{area}(K\oplus\varepsilon Q)/\varepsilon^2$, where $Q$ is the unit square. Let $Q_\varphi$ be $Q$ rotated by $\varphi$, and put $V_\varphi(\varepsilon)=\mathrm{area}(K\oplus\varepsilon Q_\varphi)$, $s=-\ln\varepsilon$ and $Z_\varphi(s)=\varepsilon^{D-2}V_\varphi(\varepsilon)$. Then $\tilde N_\varepsilon(K)\varepsilon^D=Z_0(s)$. Let $O_\varphi(\varepsilon)$ be the sum of the three areas $\mathrm{area}\big((K_j\oplus\varepsilon Q_\varphi)\cap(K_{j+1}\oplus\varepsilon Q_\varphi)\big)$ over adjacent first-level copies $K_j$ and $K_{j+1}$.
+
+**Proposition 8.1 (averaged prefactor).** There is a continuous function $G$ of period $\ln3$ with $\tilde N_\varepsilon(K)\varepsilon^D-G(-\ln\varepsilon)\to0$ as $\varepsilon\to0$. For $0<\varepsilon\le0.06$,
+
+$$
+G(-\ln\varepsilon)=\frac{\varepsilon^{D-2}}{3}\sum_{\varphi\in\{0,\pi/6,\pi/3\}}\Big(V_\varphi(\varepsilon)-\tfrac13O_\varphi(\varepsilon)\Big).
+$$
+
+*Proof.* The copies are $f_j(K)$ with ratio $1/3$ and rotations $0,\pi/3,-\pi/3,0$. Since $f_j(K)\oplus\varepsilon Q_\varphi=f_j(K\oplus3\varepsilon Q_{\varphi-\theta_j})$, and $Q$ is invariant under quarter turns, only $\varphi$ modulo $\pi/2$ matters. The three classes $0,\pi/6,\pi/3$ are permuted by each $\varphi\mapsto\varphi-\theta_j$. Inclusion–exclusion gives
+
+$$
+V_\varphi(\varepsilon)=\tfrac19\sum_jV_{\varphi-\theta_j}(3\varepsilon)-O_\varphi(\varepsilon)
+$$
+
+once non-adjacent neighbourhoods are disjoint. That holds when $\sqrt2\,\varepsilon$ is less than $0.2887$, the distance between non-adjacent witness triangles. At a junction $J$, the two witness triangles occupy sectors of angle $\pi/6$ whose directions differ by between $\pi/3$ and $2\pi/3$. Points $a$ and $b$ of the two copies with $|a-b|\le\sqrt2\,\varepsilon$ therefore satisfy $|a-J|,|b-J|\le2\sqrt{2/3}\,\varepsilon$. Within distance $1/9$ of $J$, each copy is invariant under the homothety of ratio $1/3$ about $J$, because the endpoints of $K$ are fixed points of $f_1$ and $f_4$. Hence $O_\varphi(\varepsilon/3)=O_\varphi(\varepsilon)/9$ for $\varepsilon\le0.06$.
+
+Since $3^{-D}=1/4$, the decomposition becomes $Z_\varphi(s)=\tfrac14\sum_jZ_{\varphi-\theta_j}(s-\ln3)-z_\varphi(s)$ with $z_\varphi(s)=\varepsilon^{D-2}O_\varphi(\varepsilon)$. Averaging over the three classes gives $\bar Z(s)=\bar Z(s-\ln3)-\bar z(s)$. The invariance gives $\bar z(s+m\ln3)=4^{-m}\bar z(s)$. Thus $\bar Z(s+k\ln3)=\bar Z(s)-\bar z(s)\sum_{m=1}^k4^{-m}$, which tends to $G(s)=\bar Z(s)-\bar z(s)/3$. A direct check gives $G(s+\ln3)=G(s)$.
+
+The vector recursion has a circulant transition matrix with entries $\tfrac12,\tfrac14,\tfrac14$ and eigenvalues $1,\tfrac14,\tfrac14$. Each $Z_\varphi$ therefore approaches $\bar Z$ geometrically, so $Z_0(s)-G(s)\to0$. Continuity of $G$ follows from continuity of the areas. $\square$
+
+**Proposition 8.2 (computer-assisted).** $G$ is not constant. Consequently $\tilde N_\varepsilon(K)\varepsilon^D$ has no limit as $\varepsilon\to0$. Along $\varepsilon=2^{-i}$, the phases $i\ln2$ modulo $\ln3$ are equidistributed because $\ln2/\ln3$ is irrational. The limit points of $\tilde N_{2^{-i}}(K)2^{-iD}$ therefore fill the interval $[\min G,\max G]$.
+
+*Proof.* The vertices of $K_8$ lie on $K$, and $K$ lies in the union of the witness triangles of the $K_8$ segments. The neighbourhoods of these two sets bracket every area and overlap in Proposition 8.1, giving lower and upper bounds for $G$. The [prefactor script](../scripts/prefactor.py) evaluates them at 24 phases over one period, in double precision. At $t=0.754$ the upper bound is $1.18506$, and at $t=1.074$ the lower bound is $1.18636$. Over the sampled phases the bounds lie in $[1.18494,1.18647]$, so $G$ varies by about $0.13\%$. $\square$
+
+The bounds rest on floating-point polygon areas rather than interval arithmetic. Rounding error is many orders of magnitude below the separation. The computed values also repeat after half a period, which is consistent with the similarity of $K$ to its two halves with ratio $1/\sqrt3$. Neither this half period nor the limit behaviour on the single anchored grid is proved here. On that grid, $\ln(N_{2^{-i}}(K)2^{-iD})$ ranges over an interval about 300 times wider than the oscillation of $\ln G$. The variation of the anchored prefactor therefore comes mainly from the placement of the fixed grid relative to the curve.
