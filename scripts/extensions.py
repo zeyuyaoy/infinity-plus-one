@@ -7,6 +7,8 @@ results/extensions/. Use --output to choose another directory.
 from __future__ import annotations
 
 import argparse
+import functools
+from fractions import Fraction
 import sys
 from pathlib import Path
 
@@ -23,11 +25,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from run_analysis import LABEL, iteration_colors  # noqa: E402  (shared style)
 
 from fractal_dimension import DEFAULT_SPECS, FractalExperiment, fit_scaling_relationship  # noqa: E402
+from fractal_dimension.stabilisation import certify_koch as _certify  # noqa: E402
+
+certify_koch = functools.lru_cache(maxsize=None)(_certify)  # E2, E5 and E6 share certificates
 
 SPEC = {s.name: s for s in DEFAULT_SPECS}
 
 # Deepest approximant used as a proxy for the limit set on the scales studied (eps >= 2^-12)
-PROXY_N = {"koch": 9, "sierpinski": 10}  # It is only a proxy: E2 reports where it is provably or observably exact
+PROXY_N = {"koch": 9, "sierpinski": 10}  # deepest approximants in E1/E3; S_10 equals S at every eps >= 2^-12 (Prop 6.4), K_9 does not always equal K
 
 DENSE_K = np.arange(4, 49)  # eps = 2^(-k/4): from 1/2 down to 2^-12
 STEP = 4  # octave secants on the quarter-octave grid
@@ -125,7 +130,7 @@ def fig_collapse(slopes: pd.DataFrame, out: Path) -> None:
             if row == 1:
                 ax.axvline(0, color="#666666", ls=":", lw=1)
                 if name == "sierpinski":
-                    # Heuristic 7.2 only claims validity for xi << 1: solid there, dashed beyond.
+                    # The triangle-count model only claims validity for xi << 1: solid there, dashed beyond.
                     xs = np.linspace(d.log_xi_mid.min(), -1.0, 200)
                     ax.plot(xs, sierpinski_area_perimeter_model(xs), color="#f47230", lw=2,
                             label=r"area + perimeter model ($\xi\ll1$)")
@@ -146,39 +151,56 @@ def fig_collapse(slopes: pd.DataFrame, out: Path) -> None:
     plt.close(fig)
 
 
-def fig_prefactor(dense: pd.DataFrame, out: Path) -> None:
-    """Plot log(N * epsilon**D) for the deepest approximants."""
+def fig_prefactor(dense: pd.DataFrame, limit: pd.DataFrame, out: Path) -> None:
+    """Plot log(N * epsilon**D) for the limit curve K and the deep Sierpinski approximant.
+
+    S_10 has the counts of the limit set S on every grid with eps >= 2^-12 (Proposition 6.4);
+    the Koch values are certified limit counts on the quarter-octave grid.
+    """
     fig, ax = plt.subplots(figsize=(7, 4))
-    for name, color in (("koch", "#257de0"), ("sierpinski", "#f47230")):
-        g = dense[(dense.fractal == name) & (dense.iteration == PROXY_N[name])]
-        ax.plot(g.log_epsilon, g.log_N + SPEC[name].theoretical_dimension * g.log_epsilon, "-o", ms=3, color=color,
-                label=f"{LABEL[name]}, $n={PROXY_N[name]}$")
+    g = limit[limit.grid == "qoct"]
+    ax.plot(np.log(g.epsilon), g.log_prefactor, "-o", ms=3, color="#257de0", label="Koch limit curve $K$")
+    name = "sierpinski"
+    g = dense[(dense.fractal == name) & (dense.iteration == PROXY_N[name])]
+    ax.plot(g.log_epsilon, g.log_N + SPEC[name].theoretical_dimension * g.log_epsilon, "-o", ms=3, color="#f47230",
+            label=f"{LABEL[name]}, $n={PROXY_N[name]}$")
     ax.set_xlabel(r"$\ln\varepsilon$")
     ax.set_ylabel(r"$\ln\left(N_\varepsilon\,\varepsilon^{D}\right)$")
-    ax.set_title("E1: departure of the deep approximants from an exact power law")
+    ax.set_title("E1: departure from an exact power law")
     ax.legend(frameon=False)
     fig.savefig(out)
     plt.close(fig)
 
 
 def e2_stabilisation() -> pd.DataFrame:
+    """Earliest depth n0 with N_eps(E_m) = N_eps(E) for every m >= n0, at eps = 2^-i.
+
+    certified_n is a depth from which equality is proved: Proposition 6.4 for
+    Sierpinski and the certificate in stabilisation.py for Koch. Depths below
+    certified_n are checked by direct exact counts.
+    """
     rows = []
     for name in SPEC:
-        top = PROXY_N[name]
         for i, eps in enumerate(DYADIC, start=1):
-            N = {n: _count(name, n, eps) for n in range(1, top + 1)}
-            n0 = top
-            while n0 > 1 and N[n0 - 1] == N[top]:
+            if name == "koch":
+                cert = certify_koch(i)
+                limit, certified = cert["N_limit"], cert["certified_n"]
+            else:
+                certified = max(i - 2, 1)
+                limit = _count(name, certified, eps)
+            top = max(certified - 1, 1)
+            n0 = certified
+            while n0 > 1 and n0 - 1 <= top and _count(name, n0 - 1, eps) == limit:
                 n0 -= 1
-            b = SPEC[name].scale_base
             rows.append(
                 {
                     "fractal": name,
                     "i": i,
                     "epsilon": eps,
-                    "N_proxy": N[top],
-                    "n0": n0 if n0 < top else np.nan,
-                    "xi_at_n0": eps * b ** n0 if n0 < top else np.nan,
+                    "N_limit": limit,
+                    "certified_n": certified,
+                    "n0": n0,
+                    "xi_at_n0": eps * SPEC[name].scale_base ** n0,
                 }
             )
     return pd.DataFrame(rows)
@@ -216,6 +238,77 @@ def e3_scales_and_offsets(max_n: int = 6) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def e5_koch_limit_fits() -> pd.DataFrame:
+    """Fine-window fits to certified limit counts N_eps(K), anchored and on the 16 E3 offsets."""
+    fine = DYADIC[5:]
+    idx = range(6, 11)
+    anchored = [certify_koch(i) for i in idx]
+    off = [[certify_koch(i, (Fraction(2 * a + 1, 8), Fraction(2 * b + 1, 8))) for a in range(4) for b in range(4)] for i in idx]
+    counts = np.array([[c["N_limit"] for c in row] for row in off])
+    return pd.DataFrame([{
+        "fractal": "koch",
+        "set": "limit",
+        "D_fine_anchored": _fit(fine, [c["N_limit"] for c in anchored]),
+        "D_fine_offset_mean": _fit(fine, counts.mean(axis=1)),
+        "D_fine_offset_min": _fit(fine, counts.min(axis=1)),
+        "D_fine_offset_each_min": min(_fit(fine, counts[:, j]) for j in range(counts.shape[1])),
+        "D_fine_offset_each_max": max(_fit(fine, counts[:, j]) for j in range(counts.shape[1])),
+        "D": SPEC["koch"].theoretical_dimension,
+        "D_triadic_3^-4..3^-6": _fit(3.0 ** -np.arange(4, 7), [certify_koch(i, kind="triadic")["N_limit"] for i in range(4, 7)]),
+        "D_triadic_3^-2..3^-6": _fit(3.0 ** -np.arange(2, 7), [certify_koch(i, kind="triadic")["N_limit"] for i in range(2, 7)]),
+        "max_certified_n": max(c["certified_n"] for row in off + [anchored] for c in row),
+    }])
+
+
+# Largest dyadic exponent certified in the pipeline; each further step costs about four times as much
+DYADIC_CERT_MAX = 13
+
+
+def e6_koch_limit_counts() -> pd.DataFrame:
+    """Certified limit counts N_eps(K) on anchored dyadic, triadic and quarter-octave grids."""
+    specs = (
+        [("dyadic", i, 2.0**-i) for i in range(1, DYADIC_CERT_MAX + 1)]
+        + [("triadic", i, 3.0**-i) for i in range(1, 8)]
+        + [("qoct", int(k), 2.0 ** (-k / 4)) for k in DENSE_K]
+    )
+    rows = []
+    for kind, i, eps in specs:
+        c = certify_koch(i, kind=kind)
+        rows.append({"grid": kind, "i": i, "epsilon": eps, "N_limit": c["N_limit"], "certified_n": c["certified_n"]})
+    d = pd.DataFrame(rows)
+    d["log_prefactor"] = np.log(d.N_limit) + SPEC["koch"].theoretical_dimension * np.log(d.epsilon)
+    return d
+
+
+def select_window(eps, N, min_points: int = 5):
+    """Choose the window of >= min_points consecutive scales with the smallest local-slope range.
+
+    eps runs from coarse to fine. Ties prefer more scales, then the coarsest
+    start. Return None if there are too few scales.
+    """
+    eps = np.asarray(eps, float)
+    if len(eps) < min_points:
+        return None
+    x, y = np.log(eps), np.log(np.asarray(N, float))
+    s = -np.diff(y) / np.diff(x)
+    best = None
+    for i in range(len(eps)):
+        for j in range(i + min_points, len(eps) + 1):
+            band = s[i: j - 1]
+            key = (band.max() - band.min(), -(j - i))
+            if best is None or key < best[0]:
+                best = (key, i, j)
+    _, i, j = best
+    band = s[i: j - 1]
+    return {
+        "eps_max": eps[i],
+        "eps_min": eps[j - 1],
+        "D_hat": fit_scaling_relationship(x[i:j], y[i:j]).d_est,
+        "band_min": band.min(),
+        "band_max": band.max(),
+    }
+
+
 def e4_window_rule(c: float = 1.0, min_points: int = 5) -> pd.DataFrame:
     """Select the window with the smallest range of local slopes.
 
@@ -229,30 +322,10 @@ def e4_window_rule(c: float = 1.0, min_points: int = 5) -> pd.DataFrame:
         for n in range(1, 7):
             adm = [e for e in DYADIC if c * b ** -n <= e <= 0.25]
             row = {"fractal": name, "iteration": n, "c": c, "admissible_scales": len(adm)}
-            if len(adm) >= min_points:
-                N = [_count(name, n, e) for e in adm]
-                x, y = np.log(adm), np.log(N)
-                s = -np.diff(y) / np.diff(x)
-                best = None
-                for i in range(len(adm)):
-                    for j in range(i + min_points, len(adm) + 1):
-                        band = s[i: j - 1]
-                        key = (band.max() - band.min(), -(j - i))
-                        if best is None or key < best[0]:
-                            best = (key, i, j)
-                _, i, j = best
-                band = s[i: j - 1]
-                d_hat = fit_scaling_relationship(x[i:j], y[i:j]).d_est
-                row.update(
-                    {
-                        "eps_max": adm[i],
-                        "eps_min": adm[j - 1],
-                        "D_hat": d_hat,
-                        "band_min": band.min(),
-                        "band_max": band.max(),
-                        "signed_error_after_the_fact": d_hat - SPEC[name].theoretical_dimension,
-                    }
-                )
+            sel = select_window(adm, [_count(name, n, e) for e in adm], min_points) if len(adm) >= min_points else None
+            if sel is not None:
+                row.update(sel)
+                row["signed_error_after_the_fact"] = sel["D_hat"] - SPEC[name].theoretical_dimension
             rows.append(row)
     return pd.DataFrame(rows)
 
@@ -269,10 +342,13 @@ def main() -> None:
     slopes.to_csv(out / "e1_local_slopes.csv", index=False, float_format="%.10g")
     e1_collapse_spread(slopes).to_csv(out / "e1_collapse_spread.csv", index=False, float_format="%.6g")
     fig_collapse(slopes, out / "fig_e1_collapse.png")
-    fig_prefactor(dense, out / "fig_e1_prefactor.png")
+    limit = e6_koch_limit_counts()
+    limit.to_csv(out / "e6_koch_limit_counts.csv", index=False, float_format="%.10g")
+    fig_prefactor(dense, limit, out / "fig_e1_prefactor.png")
 
     e2_stabilisation().to_csv(out / "e2_stabilisation.csv", index=False, float_format="%.10g")
     e3_scales_and_offsets().to_csv(out / "e3_scales_and_offsets.csv", index=False, float_format="%.6g")
+    e5_koch_limit_fits().to_csv(out / "e5_koch_limit_fits.csv", index=False, float_format="%.6g")
     for c in (1.0, 2.0):
         e4_window_rule(c=c).to_csv(out / f"e4_window_rule_c{c:g}.csv", index=False, float_format="%.6g")
     print(f"wrote extension outputs to {out}/")
