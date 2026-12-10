@@ -248,3 +248,23 @@ def test_exact_sierpinski_counter_matches_triangle_counter(n):
     eps = 2.0**-5
     fx, fy = Fraction(3, 8), Fraction(5, 8)
     assert count_sierpinski_exact(n, 5, (fx, fy)) == count_triangles(tris, eps, offset=(float(fx) * eps, float(fy) * eps))
+
+
+def test_quadrant_avoidance_bound_contains_base_cantor_set():
+    """The base Cantor set avoids lower quadrants, so its paths are never pruned
+    and the spectral-radius bound cannot drop below 2 (Proposition 6.11)."""
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location(
+        "quadrant_avoidance", Path(__file__).resolve().parent.parent / "scripts" / "quadrant_avoidance.py")
+    qa = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(qa)
+    V = np.array([0, 1], complex)
+    for _ in range(6):
+        V = np.concatenate([qa.W ** qa.S[i] * V / 3 + qa.T[i] for i in range(4)])
+    ok = qa.unpruned(4, V)
+    words = [int("".join(map(str, w)), 4) for w in np.ndindex(*(4,) * 4) if set(w) <= {0, 3}]
+    assert ok[7, words].all()  # cone with bisector 255 degrees, pointing down
+    lam, upper = qa.spectral_radius(ok, 4)
+    assert 2 <= lam <= upper
