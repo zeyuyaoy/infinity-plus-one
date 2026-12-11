@@ -155,22 +155,29 @@ Certified spectrum of right-angled cones $C_\theta$ by bisector $\theta$ (Theore
 
 | Bisector $\theta$ (degrees)      |      $\rho$ | $\dim_HA(C_\theta)$ |
 |----------------------------------|------------:|--------------------:|
-| $[30.00,30.42]$, $[59.59,60.00]$ | $2.3247180$ |          $0.767877$ |
-| $[34.12,39.03]$, $[50.88,55.72]$ | $2.2887950$ |          $0.753701$ |
-| $[39.94,40.41]$, $[49.61,49.92]$ | $2.2561072$ |          $0.740608$ |
-| $[41.24,43.01]$, $[47.02,48.68]$ | $2.2055694$ |          $0.719986$ |
-| $[43.78,44.23]$, $[45.63,46.08]$ | $2.1478990$ |          $0.695869$ |
+| $[30.00,30.52]$, $[59.49,60.00]$ | $2.3247180$ |          $0.767877$ |
+| $[30.93,31.00]$, $[59.00,59.13]$ | $2.3158337$ |          $0.764391$ |
+| $[31.41,31.51]$, $[58.48,58.57]$ | $2.3034504$ |          $0.759511$ |
+| $[34.12,39.16]$, $[50.84,55.87]$ | $2.2887950$ |          $0.753701$ |
+| $[33.59,33.73]$, $[56.27,56.41]$ | $2.2829719$ |          $0.751382$ |
+| $[39.48,39.63]$, $[50.44,50.51]$ | $2.2751666$ |          $0.748265$ |
+| $[39.94,40.49]$, $[49.49,50.04]$ | $2.2561072$ |          $0.740608$ |
+| $[40.80,40.94]$, $[49.05,49.19]$ | $2.2392141$ |          $0.733767$ |
+| $[41.24,43.09]$, $[46.91,48.75]$ | $2.2055694$ |          $0.719986$ |
+| $[43.37,43.50]$, $[46.49,46.62]$ | $2.1820910$ |          $0.710245$ |
+| $[43.78,44.35]$, $[45.63,46.20]$ | $2.1478990$ |          $0.695869$ |
+| $[44.68,44.75]$, $[45.24,45.39]$ | $2.1069193$ |          $0.678335$ |
 
-These cover $15.7^\circ$ of the $30^\circ$ fundamental domain. On the uncertified ranges the upper bounds are $0.7537$–$0.7690$ on $(30.42,34.12)$ and $(55.72,59.59)$, $0.7537$ on $(39.03,39.94)$, $0.7274$–$0.7406$ on $(40.41,41.24)$ and $(48.68,49.61)$, $0.7200$ on $(43.01,43.78)$, $0.6959$ on $(44.23,45.63)$, $0.6999$–$0.7200$ on $(46.08,47.02)$ and $0.7436$–$0.7537$ on $(49.92,50.88)$. In those ranges windows of length 4 and 5 still admit points that meet the cone, and the bounds are not sharp.
+These cover $18.9^\circ$ of the $30^\circ$ fundamental domain, with windows of length 4, 5 and 6. On the remaining $11.1^\circ$ the upper bounds lie between $0.6818$ (on $(44.75,45.24)$) and $0.7690$ (on $(31.51,33.59)$), and each gap's bound is at most the larger of its two neighbouring plateaus except on $(31.51,33.59)$ and $(56.41,58.48)$. Past the edge of each plateau a corner of an invariant polygon meets a point of $K$ inside the cone, so longer windows resolve new, narrower plateaus rather than closing the gaps.
 
 ## Certified prefactor oscillation
 
 Enclosures of $G$ from integer arithmetic ([depth 7](../results/extensions/e12_prefactor_certified_m7.csv), [depth 9](../results/extensions/e12_prefactor_certified_m9.csv)), Proposition 8.4:
 
-| $\varepsilon$ | $s=-\ln\varepsilon$ | depth 7 | depth 9 |
-|---:|---:|---|---|
-| $9/100$ | 2.4079 | $[1.184703,1.185289]$ | $[1.185038,1.185067]$ |
-| $57/500$ | 2.1716 | $[1.186191,1.186615]$ | $[1.186425,1.186446]$ |
+| $\varepsilon$ | $s=-\ln\varepsilon$ | depth 7               | depth 9               |
+|--------------:|--------------------:|-----------------------|-----------------------|
+|       $9/100$ |              2.4079 | $[1.184703,1.185289]$ | $[1.185038,1.185067]$ |
+|      $57/500$ |              2.1716 | $[1.186191,1.186615]$ | $[1.186425,1.186446]$ |
 
 Both depth-9 intervals lie inside the double-precision band $[1.18494,1.18647]$ of Proposition 8.2.
 
@@ -184,10 +191,10 @@ The rule of E4 ([methods](methodology.md)) selects the window with the smallest 
 
 | Approximant | $\hat D_W$ at $c=1$ | Local-slope band | Signed error |
 |-------------|--------------------:|-----------------:|-------------:|
-| $K_4$       |               1.271 |      1.155–1.459 |       $+0.009$ |
-| $K_5$       |               1.294 |      1.152–1.492 |       $+0.032$ |
-| $K_6$       |               1.283 |      1.152–1.422 |       $+0.022$ |
-| $S_6$       |               1.627 |      1.585–1.663 |       $+0.042$ |
+| $K_4$       |               1.271 |      1.155–1.459 |     $+0.009$ |
+| $K_5$       |               1.294 |      1.152–1.492 |     $+0.032$ |
+| $K_6$       |               1.283 |      1.152–1.422 |     $+0.022$ |
+| $S_6$       |               1.627 |      1.585–1.663 |     $+0.042$ |
 
 [Wider evaluation](../results/extensions/e8_window_rule_eval.csv): Koch and Sierpiński $n=1,\ldots,10$; Cantor dust of four corner squares ($D=\ln4/\ln3$) and the Vicsek fractal ($D=\ln5/\ln3$), $n=1,\ldots,8$. With $c=1$ the rule applies in 22 cases. Against the fine window its absolute error is smaller in 5, equal in 7 and larger in 10; against the full window it is smaller in 13. Median absolute errors: rule $0.036$, fine $0.025$, full $0.048$, coarse $0.078$.
 
