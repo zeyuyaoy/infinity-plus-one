@@ -128,11 +128,11 @@ Undominated pairs (cone $C_j$, letter) in the [level-one table](../results/exten
 
 Collatz–Wielandt bounds on the spectral radius of the sliding-window graph with margin $10^{-9}$ ([table](../results/extensions/e10_quadrant_avoidance.csv)):
 
-| $L$ | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|-----|---:|---:|---:|---:|---:|---:|---:|
-| bound | 2.697 | 2.361 | 2.239 | 2.164 | 2.115 | 2.082 | 2.058 |
-| $\ln(\text{bound})/\ln3$ | 0.903 | 0.782 | 0.734 | 0.703 | 0.682 | 0.667 | 0.657 |
-| shortest cycle through an edge breaking both rules | 3 | 5 | 6 | 7 | 8 | 9 | 10 |
+| $L$                                                |     2 |     3 |     4 |     5 |     6 |     7 |     8 |
+|----------------------------------------------------|------:|------:|------:|------:|------:|------:|------:|
+| bound                                              | 2.697 | 2.361 | 2.239 | 2.164 | 2.115 | 2.082 | 2.058 |
+| $\ln(\text{bound})/\ln3$                           | 0.903 | 0.782 | 0.734 | 0.703 | 0.682 | 0.667 | 0.657 |
+| shortest cycle through an edge breaking both rules |     3 |     5 |     6 |     7 |     8 |     9 |    10 |
 
 The cycles are $3\,4\,2$ and $3\,3\,2\,2\,4^{L-2}$, with rules as in Lemma 6.10.
 
@@ -142,14 +142,16 @@ The supporting-line description of Theorem 6.15 shows that these cycles are the 
 
 Certified bounds ([cone-spectrum table](../results/extensions/e11_cone_spectrum.csv), Theorem 6.18):
 
-| Cone | Upper graph $L$ | Spectral-radius bound | Upper bound on $\dim_H$ | Lower graph $L$, $N$ | Lower bound on $\dim_H$ |
-|------|---:|---:|---:|---:|---:|
-| axis quadrant $C^0$ | 4 | 2.000000 | 0.6309 | 7, 160 | 0.6073 (exact value $0.6309$) |
-| quadrant rotated by $15^\circ$ | 4 | 2.324718 | 0.7679 | 7, 160 | 0.7311 |
+| Cone                           | Upper graph $L$ | Spectral-radius bound | Upper bound on $\dim_H$ | Lower graph $L$, $N$ |       Lower bound on $\dim_H$ |
+|--------------------------------|----------------:|----------------------:|------------------------:|---------------------:|------------------------------:|
+| axis quadrant $C^0$            |               4 |              2.000000 |                  0.6309 |               7, 160 | 0.6073 (exact value $0.6309$) |
+| quadrant rotated by $15^\circ$ |               4 |              2.324718 |                  0.7679 |               7, 160 |                        0.7311 |
 
 With exact hulls of the graph-directed sets in place of witness triangles, the two bounds meet: $\dim_HA(C^{15})=\ln(1+\psi)/\ln3\approx0.76788$, $\psi^3=\psi+1$ (Theorem 6.19, [exact script](../scripts/rotated_quadrant_exact.py)). The dominant component of the upper graph has 34 nodes and 78 edges, its hulls are triangles with corners at vertices of $K$, and 6 of the separating inequalities hold with equality.
 
 Floating-point upper bounds at $L=6$ for right-angled cones by bisector ([orientation scan](../results/extensions/e11_orientation_scan.csv), numerical only): $2.3247$ at $30^\circ$ and $60^\circ$, $2.2888$ for $34^\circ$–$39^\circ$ and $51^\circ$–$56^\circ$, $2.2056$ at $42^\circ$ and $48^\circ$, and $2.1151$ at $45^\circ$, where the exact value is $2$.
+
+![Certified plateaus of the orientation spectrum and upper bounds on the uncertified ranges, over the fundamental domain and near the axis orientation.](../results/extensions/fig_e14_orientation_spectrum.png)
 
 Certified spectrum of right-angled cones $C_\theta$ by bisector $\theta$ (Theorem 6.20, [spectrum table](../results/extensions/e14_orientation_spectrum.csv)). Each value is $\ln\rho/\ln3$ for an algebraic Perron root $\rho$ and holds for every orientation in the interval:
 

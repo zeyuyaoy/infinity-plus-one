@@ -213,6 +213,50 @@ def certify_range(lo_deg, hi_deg, Ls=(4, 5), min_width=0.25):
     return certify_range(lo_deg, mid, Ls, min_width) + certify_range(mid, hi_deg, Ls, min_width)
 
 
+def plot(df: pd.DataFrame, out: Path) -> None:
+    """Certified plateaus and upper bounds on the gaps, full domain and a zoom near 45 degrees."""
+    import matplotlib.pyplot as plt
+
+    plt.rcParams.update({"font.family": "serif", "mathtext.fontset": "dejavuserif",
+                         "axes.spines.top": False, "axes.spines.right": False,
+                         "axes.grid": True, "grid.color": "#dddddd", "grid.linewidth": 0.6,
+                         "savefig.dpi": 200, "savefig.bbox": "tight"})
+    axis = math.log(2) / math.log(3)
+    df = df.sort_values("bisector_from").assign(y=lambda d: d.dim.where(d.certified, d.dim_upper).round(6))
+    runs = (df.certified != df.certified.shift()) | (df.y != df.y.shift()) \
+        | ((df.bisector_from - df.bisector_to.shift()).abs() > 1e-6)
+    segs = df.groupby(runs.cumsum()).agg(bisector_from=("bisector_from", "min"),
+                                         bisector_to=("bisector_to", "max"),
+                                         certified=("certified", "first"), y=("y", "first"))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), gridspec_kw={"width_ratios": [2, 1]})
+    for ax, (a, b) in zip(axes, [(30, 60), (43, 47)]):
+        for r in segs.itertuples():
+            if r.certified:
+                ax.plot([r.bisector_from, r.bisector_to], [r.y, r.y], color="#257de0", lw=2.5,
+                        solid_capstyle="butt", label="certified $\\dim_HA(C_\\theta)$")
+            else:
+                ax.plot([r.bisector_from, r.bisector_to], [r.y, r.y], color="#888888",
+                        lw=1, ls=(0, (2, 1.5)), label="upper bound (uncertified)")
+        ax.plot([45], [axis], "o", color="#f47230", ms=6, zorder=3, label="$\\theta=45^\\circ$: $\\ln2/\\ln3$")
+        ax.set_xlim(a, b)
+        ax.set_xlabel("bisector $\\theta$ (degrees)")
+    axes[0].set_ylabel("dimension")
+    axes[0].set_ylim(0.62, 0.775)
+    axes[1].set_ylim(0.62, 0.735)
+    near = segs[segs.certified & (segs.bisector_to > 43) & (segs.bisector_from < 47)]
+    for dim in sorted(set(near.y)):
+        x = near[near.y == dim].bisector_from.min()
+        axes[1].annotate(f"{dim:.4f}", (x, dim), textcoords="offset points", xytext=(0, 4), fontsize=7)
+    h, l = axes[0].get_legend_handles_labels()
+    keep = dict(zip(l, h))
+    axes[0].legend(keep.values(), keep.keys(), loc="lower left", fontsize=8, frameon=False)
+    axes[0].set_title("E14: right-angled cones, fundamental domain")
+    axes[1].set_title("near the axis orientation")
+    fig.tight_layout()
+    fig.savefig(out / "fig_e14_orientation_spectrum.png")
+    plt.close(fig)
+
+
 def main():
     from concurrent.futures import ProcessPoolExecutor, as_completed
 
@@ -222,7 +266,12 @@ def main():
     ap.add_argument("--refine", action="store_true",
                     help="rerun only the uncertified rows of the existing CSV and merge")
     ap.add_argument("--chunk", type=float, default=0.16, help="refine: starting piece width")
+    ap.add_argument("--plot", action="store_true", help="only redraw the figure from the CSV")
+    ap.add_argument("--within", type=float, nargs=2, metavar=("FROM", "TO"),
+                    help="refine: only gaps inside this bisector range; other rows are kept")
     args = ap.parse_args()
+    if args.plot:
+        return plot(pd.read_csv(OUT / "e14_orientation_spectrum.csv"), OUT)
     # starting pieces: floating-point breakpoints of the L = 5 upper graph (bisector degrees);
     # rotations by 60 degrees and the reflection x -> 1 - x reduce all orientations to [30, 60]
     cuts = [30.0, 31.12, 31.48, 31.54, 31.78, 32.8, 32.96, 33.08, 33.26, 34.12, 39.94, 41.2,
@@ -234,6 +283,10 @@ def main():
         old = pd.read_csv(OUT / "e14_orientation_spectrum.csv")
         rows = old[old.certified].to_dict("records")
         gaps = old[~old.certified].sort_values("bisector_from")
+        if args.within:
+            inside = (gaps.bisector_from >= args.within[0] - 1e-9) & (gaps.bisector_to <= args.within[1] + 1e-9)
+            rows += gaps[~inside].to_dict("records")
+            gaps = gaps[inside]
         pieces = []  # contiguous uncertified runs, cut into chunks of at most --chunk degrees
         for a, b in zip(gaps.bisector_from, gaps.bisector_to):
             if pieces and abs(pieces[-1][1] - a) < 1e-9:
@@ -258,6 +311,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT / "e14_orientation_spectrum.csv", index=False)
     cert = df[df.certified]
+    plot(df, OUT)
     print(f"certified {(cert.bisector_to - cert.bisector_from).sum():.3f} of 30 degrees")
 
 
