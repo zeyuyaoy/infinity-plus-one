@@ -148,7 +148,9 @@ class Alg:
         cols = [(self * e).c for e in basis]
         M = [[cols[j][i] for j in range(d)] + [Fraction(int(i == 0))] for i in range(d)]
         for k in range(d):
-            piv = next(i for i in range(k, d) if M[i][k] != 0)  # StopIteration: zero divisor
+            piv = next((i for i in range(k, d) if M[i][k] != 0), None)
+            if piv is None:
+                raise ZeroDivisionError(self)  # a zero divisor: p is reducible
             M[k], M[piv] = M[piv], M[k]
             M[k] = [x / M[k][k] for x in M[k]]
             for i in range(d):

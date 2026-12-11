@@ -77,11 +77,76 @@ PLATEAU_POLYS = [
 def identify_root(us, inner, lo, hi):
     """Polynomial from PLATEAU_POLYS whose root in [lo, hi] is certified (positive eigenvector
     over Q[x]/(p)) to be the Perron root of the component; None if no listed one fits."""
-    for p in PLATEAU_POLYS:
-        if rq.poly_value(p, lo) * rq.poly_value(p, hi) < 0:
-            rq.certify_eigenvector(us, inner, p, (lo, hi))
-            return " ".join(map(str, p))
+    for p in PLATEAU_POLYS + [krylov_poly(us, inner)]:
+        while rq.poly_value(p, lo) * rq.poly_value(p, hi) < 0:
+            try:
+                rq.certify_eigenvector(us, inner, p, (lo, hi))
+                return " ".join(map(str, p))
+            except AssertionError:  # p has a root in [lo, hi] but not the Perron root
+                break
+            except ZeroDivisionError as e:  # split p by gcd with the zero divisor, keep the root
+                g = poly_gcd(p, e.args[0].c[::-1])
+                p = next(f for f in (g, poly_div(p, g)) if rq.poly_value(f, lo) * rq.poly_value(f, hi) < 0)
     return None
+
+
+def _trim(a):
+    while len(a) > 1 and a[0] == 0:
+        a = a[1:]
+    return a
+
+
+def poly_div(a, b):
+    """Quotient of a by b (exact division over Q; coefficients highest first)."""
+    a, q = [Fraction(x) for x in a], []
+    while len(a) >= len(b):
+        f = a[0] / b[0]
+        q.append(f)
+        a = [x - f * y for x, y in zip(a, list(b) + [0] * (len(a) - len(b)))][1:]
+    assert not any(a)
+    return tuple(int(x) for x in q)  # monic integer factors of a monic integer p (Gauss)
+
+
+def poly_gcd(a, b):
+    """Monic gcd over Q, coefficients highest first."""
+    a, b = _trim([Fraction(x) for x in a]), _trim([Fraction(x) for x in b])
+    while any(b):
+        while len(a) >= len(b) and any(a):
+            f = a[0] / b[0]
+            a = _trim([x - f * y for x, y in zip(a, b + [0] * (len(a) - len(b)))][1:] or [Fraction(0)])
+        a, b = b, a
+    return tuple(int(x / a[0]) for x in a)
+
+
+def krylov_poly(us, inner):
+    """Monic integer m with m(A) 1 = 0 (exact Krylov elimination), with the factors x - 1 and
+    x + 1 divided out. The Perron root is a root of m since 1 meets the Perron vector."""
+    ix = {u: k for k, u in enumerate(us)}
+    n = len(us)
+    vs, basis = [[1] * n], []
+    while True:
+        v, comb = [Fraction(x) for x in vs[-1]], [Fraction(0)] * (len(vs) - 1) + [Fraction(1)]
+        for piv, row, c in basis:
+            if v[piv]:
+                f = v[piv] / row[piv]
+                v = [x - f * y for x, y in zip(v, row)]
+                comb = [x - f * y for x, y in zip(comb, c + [Fraction(0)] * (len(comb) - len(c)))]
+        piv = next((i for i, x in enumerate(v) if x), None)
+        if piv is None:
+            break
+        basis.append((piv, v, comb))
+        w = [0] * n
+        for s_, d in inner:
+            w[ix[s_]] += vs[-1][ix[d]]
+        vs.append(w)
+    p = [int(c) for c in reversed(comb)]  # highest first; integral by Gauss's lemma
+    for r in (1, -1):
+        while len(p) > 2 and rq.poly_value(p, r) == 0:
+            q = [p[0]]
+            for c in p[1:-1]:
+                q.append(c + r * q[-1])
+            p = q
+    return tuple(p)
 
 
 def edge_set(inner):
@@ -154,18 +219,39 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--L", type=int, nargs="+", default=[4, 5])
     ap.add_argument("--min-width", type=float, default=0.25)
+    ap.add_argument("--refine", action="store_true",
+                    help="rerun only the uncertified rows of the existing CSV and merge")
+    ap.add_argument("--chunk", type=float, default=0.16, help="refine: starting piece width")
     args = ap.parse_args()
     # starting pieces: floating-point breakpoints of the L = 5 upper graph (bisector degrees);
     # rotations by 60 degrees and the reflection x -> 1 - x reduce all orientations to [30, 60]
     cuts = [30.0, 31.12, 31.48, 31.54, 31.78, 32.8, 32.96, 33.08, 33.26, 34.12, 39.94, 41.2,
             41.24, 41.34, 43.78, 45.0, 45.02, 46.24, 46.26, 48.68, 48.78, 48.82, 50.08, 50.16,
             55.9, 56.68, 56.76, 56.9, 56.94, 57.06, 57.22, 58.24, 58.48, 58.54, 58.72, 58.9, 60.0]
+    pieces = list(zip(cuts, cuts[1:]))
     rows = []
+    if args.refine:
+        old = pd.read_csv(OUT / "e14_orientation_spectrum.csv")
+        rows = old[old.certified].to_dict("records")
+        gaps = old[~old.certified].sort_values("bisector_from")
+        pieces = []  # contiguous uncertified runs, cut into chunks of at most --chunk degrees
+        for a, b in zip(gaps.bisector_from, gaps.bisector_to):
+            if pieces and abs(pieces[-1][1] - a) < 1e-9:
+                pieces[-1][1] = b
+            else:
+                pieces.append([a, b])
+        pieces = [(round(a + (b - a) * k / n, 6), round(a + (b - a) * (k + 1) / n, 6))
+                  for a, b in pieces for n in [math.ceil((b - a) / args.chunk - 1e-9)] for k in range(n)]
+
+        def old_upper(a, b):  # best earlier bound valid on all of [a, b]
+            hit = gaps[(gaps.bisector_to > a + 1e-9) & (gaps.bisector_from < b - 1e-9)]
+            return hit.dim_upper.max()
     with ProcessPoolExecutor() as ex:
-        futs = [ex.submit(certify_range, a, b, tuple(args.L), args.min_width)
-                for a, b in zip(cuts, cuts[1:])]
+        futs = [ex.submit(certify_range, a, b, tuple(args.L), args.min_width) for a, b in pieces]
         for f in as_completed(futs):
             for row in f.result():
+                if args.refine and not row["certified"]:
+                    row["dim_upper"] = min(row["dim_upper"], old_upper(row["bisector_from"], row["bisector_to"]))
                 rows.append(row)
                 print(row, flush=True)
     df = pd.DataFrame(rows).sort_values("bisector_from")

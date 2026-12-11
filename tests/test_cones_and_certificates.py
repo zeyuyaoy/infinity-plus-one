@@ -142,6 +142,17 @@ def test_quotient_ring_arithmetic():
     assert hi - lo < Fraction(1, 10**29) and 2.3247179572 < lo < 2.3247179573
 
 
+def test_krylov_polynomial_and_splitting():
+    o = _load("orientation_spectrum")
+    rq = _load("rotated_quadrant_exact")
+    assert o.krylov_poly([0, 1], [(0, 0), (0, 1), (1, 0)]) == (1, -1, -1)  # golden ratio
+    p = (1, -4, 4, 0, -1, 2, -2, 0, 1, -1)  # (x - 1)(x^8 - 3x^7 + x^6 + x^5 + 2x^3 + 1)
+    with pytest.raises(ZeroDivisionError) as e:
+        rq.Alg(p, (-1, 1)).inverse()  # x - 1 is a zero divisor mod p
+    g = o.poly_gcd(p, e.value.args[0].c[::-1])
+    assert g == (1, -1) and o.poly_div(p, g) == (1, -3, 1, 1, 0, 2, 0, 0, 1)
+
+
 def test_orientation_plateau_certificate():
     """Theorem 6.20 on one plateau: every right-angled cone with bisector in [41.4, 42.5]
     degrees has dim A(C) = ln(rho)/ln 3, rho the real root of x^3 - 2x^2 - 1."""
